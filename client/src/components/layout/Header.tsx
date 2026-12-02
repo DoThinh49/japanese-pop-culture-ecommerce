@@ -1,11 +1,57 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { Suspense, useEffect, useState } from 'react';
 import Link from 'next/link';
+import { usePathname, useSearchParams } from 'next/navigation';
 import { ShoppingCart, Heart, Search, LogOut, ShieldCheck, User as UserIcon, Package, ChevronDown } from 'lucide-react';
 import { useAuthStore } from '@/stores/authStore';
 import { useCartStore } from '@/stores/cartStore';
 import { useWishlistStore } from '@/stores/wishlistStore';
+
+const NAV_CATEGORIES = [
+  { label: 'Mô hình & Figure', slug: 'mo-hinh-figure' },
+  { label: 'Manga & Light Novel', slug: 'manga-light-novel' },
+  { label: 'Phụ kiện & Standee', slug: 'phu-kien-suu-tam' },
+  { label: 'Gunpla & Model Kit', slug: 'gunpla-model-kit' },
+  { label: 'Thời trang', slug: 'thoi-trang' },
+];
+
+function CategoriesNav() {
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const activeCategory = pathname === '/products' ? searchParams.get('category') || '' : '';
+
+  return (
+    <nav className="flex items-center gap-6 py-2.5 overflow-x-auto text-xs font-medium text-gray-600 border-t border-gray-50 scrollbar-none">
+      <Link
+        href="/"
+        className={`whitespace-nowrap transition-colors ${
+          pathname === '/'
+            ? 'text-red-600 font-bold border-b-2 border-red-600 pb-0.5'
+            : 'hover:text-red-600'
+        }`}
+      >
+        Trang chủ
+      </Link>
+      {NAV_CATEGORIES.map((cat) => {
+        const isActive = activeCategory === cat.slug;
+        return (
+          <Link
+            key={cat.slug}
+            href={`/products?category=${cat.slug}`}
+            className={`whitespace-nowrap transition-colors ${
+              isActive
+                ? 'text-red-600 font-bold border-b-2 border-red-600 pb-0.5'
+                : 'hover:text-red-600'
+            }`}
+          >
+            {cat.label}
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}
 
 export default function Header() {
   const { user, logout, checkAuth } = useAuthStore();
@@ -179,26 +225,15 @@ export default function Header() {
         </div>
 
         {/* Categories Bar */}
-        <nav className="flex items-center gap-6 py-2.5 overflow-x-auto text-xs font-medium text-gray-600 border-t border-gray-50 scrollbar-none">
-          <Link href="/" className="text-red-600 font-bold whitespace-nowrap">
-            Trang chủ
-          </Link>
-          <Link href="/products?category=mo-hinh-figure" className="hover:text-red-600 whitespace-nowrap transition-colors">
-            Mô hình & Figure
-          </Link>
-          <Link href="/products?category=manga-light-novel" className="hover:text-red-600 whitespace-nowrap transition-colors">
-            Manga & Light Novel
-          </Link>
-          <Link href="/products?category=phu-kien-suu-tam" className="hover:text-red-600 whitespace-nowrap transition-colors">
-            Phụ kiện & Standee
-          </Link>
-          <Link href="/products?category=gunpla-model-kit" className="hover:text-red-600 whitespace-nowrap transition-colors">
-            Gunpla & Model Kit
-          </Link>
-          <Link href="/products?category=thoi-trang" className="hover:text-red-600 whitespace-nowrap transition-colors">
-            Thời trang
-          </Link>
-        </nav>
+        <Suspense
+          fallback={
+            <nav className="flex items-center gap-6 py-2.5 overflow-x-auto text-xs font-medium text-gray-600 border-t border-gray-50 scrollbar-none">
+              <span className="text-red-600 font-bold whitespace-nowrap">Trang chủ</span>
+            </nav>
+          }
+        >
+          <CategoriesNav />
+        </Suspense>
       </div>
     </header>
   );

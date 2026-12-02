@@ -19,7 +19,8 @@ interface ProductItem {
 
 async function getFeaturedProducts(): Promise<ProductItem[]> {
   try {
-    const res = await fetch('http://localhost:5000/api/products/featured', {
+    const apiBase = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
+    const res = await fetch(`${apiBase}/products/featured`, {
       cache: 'no-store',
     });
     if (!res.ok) return [];
@@ -119,6 +120,12 @@ export default async function HomePage() {
       count: 'HG, RG, MG chính hãng Bandai',
       image: 'https://images.unsplash.com/photo-1594787318286-3d835c1d207f?w=600',
     },
+    {
+      name: 'Thời trang',
+      slug: 'thoi-trang',
+      count: 'Hoodie, Graphic Tee & Haori',
+      image: 'https://images.unsplash.com/photo-1521572267360-ee0c2909d518?w=600',
+    },
   ];
 
   return (
@@ -214,7 +221,7 @@ export default async function HomePage() {
           </div>
         </div>
 
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
           {categories.map((cat) => (
             <Link
               key={cat.slug}

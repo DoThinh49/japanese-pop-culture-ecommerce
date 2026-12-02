@@ -131,7 +131,7 @@ export default function RegisterPage() {
           </div>
           <h2 className="text-2xl font-bold text-gray-900">Tạo tài khoản Akiba</h2>
           <p className="text-xs text-gray-500">
-            Gia nhập cộng đồng Otaku & nhận ngay 50 điểm thưởng chào mừng
+            Gia nhập cộng đồng Akiba Store & sưu tầm mô hình chính hãng Nhật Bản
           </p>
         </div>
 
@@ -144,7 +144,7 @@ export default function RegisterPage() {
 
         {googleLoading && (
           <div className="p-3 bg-blue-50 border border-blue-200 rounded-lg text-xs text-blue-700 text-center font-medium animate-pulse">
-            Đang liên kết tài khoản Google & cấp điểm Otaku...
+            Đang liên kết tài khoản Google của bạn...
           </div>
         )}
 

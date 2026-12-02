@@ -217,15 +217,6 @@ export default function ProfilePage() {
               </div>
             </div>
           </div>
-
-          {/* Otaku Points Card */}
-          <div className="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-4 sm:px-6 text-center w-full sm:w-auto">
-            <span className="text-xs text-red-100 font-medium block">Điểm tích lũy Otaku</span>
-            <div className="text-2xl sm:text-3xl font-black text-amber-300 mt-1 flex items-center justify-center gap-1">
-              ⭐ {user.otakuPoints || 0}
-            </div>
-            <span className="text-[11px] text-red-200 block mt-1">1 điểm = 1.000 đ giảm giá</span>
-          </div>
         </div>
 
         {/* Profile Tabs Navigation */}

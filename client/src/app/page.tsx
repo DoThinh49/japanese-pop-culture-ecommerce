@@ -163,7 +163,7 @@ export default async function HomePage() {
       name: 'Thời trang',
       slug: 'thoi-trang',
       count: 'Hoodie, Graphic Tee & Haori',
-      image: '/images/products/miku-hoodie.jpg',
+      image: '/images/products/pochita-tee.jpg',
     },
   ];
 
@@ -221,8 +221,8 @@ export default async function HomePage() {
               <Sparkles className="w-5 h-5" />
             </div>
             <div>
-              <h4 className="text-xs font-bold text-gray-900">Otaku Points</h4>
-              <p className="text-[11px] text-gray-500">Tích điểm đổi voucher</p>
+              <h4 className="text-xs font-bold text-gray-900">Đóng Gói An Toàn</h4>
+              <p className="text-[11px] text-gray-500">Bọc chống sốc nhiều lớp</p>
             </div>
           </div>
         </div>

@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { Users, Shield, Sparkles } from 'lucide-react';
+import { Users, Shield } from 'lucide-react';
 import api from '@/lib/api';
 
 interface User {
@@ -47,7 +47,7 @@ export default function AdminUsersPage() {
             Khách Hàng & Thành Viên Otaku
           </h1>
           <p className="text-xs text-slate-400 mt-1">
-            Danh sách tài khoản khách hàng, điểm tích lũy Otaku và phân quyền hệ thống
+            Danh sách tài khoản khách hàng và phân quyền hệ thống
           </p>
         </div>
       </div>
@@ -62,7 +62,6 @@ export default function AdminUsersPage() {
                 <th className="py-3.5 px-3">Email</th>
                 <th className="py-3.5 px-3">Số điện thoại</th>
                 <th className="py-3.5 px-3">Vai trò</th>
-                <th className="py-3.5 px-3">Điểm Otaku</th>
                 <th className="py-3.5 px-3">Đơn đã đặt</th>
                 <th className="py-3.5 px-4 text-right">Ngày gia nhập</th>
               </tr>
@@ -70,14 +69,14 @@ export default function AdminUsersPage() {
             <tbody className="divide-y divide-slate-800">
               {loading ? (
                 <tr>
-                  <td colSpan={7} className="py-12 text-center text-slate-400">
+                  <td colSpan={6} className="py-12 text-center text-slate-400">
                     <div className="w-8 h-8 border-2 border-red-500 border-t-transparent rounded-full animate-spin mx-auto mb-2"></div>
                     Đang tải danh sách người dùng...
                   </td>
                 </tr>
               ) : users.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="py-12 text-center text-slate-500">
+                  <td colSpan={6} className="py-12 text-center text-slate-500">
                     Chưa có người dùng nào
                   </td>
                 </tr>
@@ -106,12 +105,6 @@ export default function AdminUsersPage() {
                       >
                         {u.role === 'ADMIN' && <Shield className="w-3 h-3" />}
                         {u.role}
-                      </span>
-                    </td>
-                    <td className="py-3.5 px-3">
-                      <span className="inline-flex items-center gap-1 font-bold text-amber-400">
-                        <Sparkles className="w-3 h-3" />
-                        {u.otakuPoints || 0} điểm
                       </span>
                     </td>
                     <td className="py-3.5 px-3 font-semibold text-slate-300">

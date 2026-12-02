@@ -199,7 +199,7 @@ export default function Header() {
                       {user.fullName}
                     </p>
                     <p className="text-[10px] text-red-600 font-medium">
-                      {user.role === 'ADMIN' ? '👑 Quản trị viên' : `⭐ ${user.otakuPoints} Điểm`}
+                      {user.role === 'ADMIN' ? '👑 Quản trị viên' : 'Thành viên Akiba'}
                     </p>
                   </div>
                   <ChevronDown className="w-3.5 h-3.5 text-gray-400" />

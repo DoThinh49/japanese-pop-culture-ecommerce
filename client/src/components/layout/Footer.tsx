@@ -40,10 +40,10 @@ export default function Footer() {
           <div>
             <h4 className="text-white font-semibold text-sm mb-3">Vũ trụ Anime hot</h4>
             <ul className="space-y-2">
-              <li><Link href="/series/jujutsu-kaisen" className="hover:text-white transition-colors">Jujutsu Kaisen</Link></li>
-              <li><Link href="/series/one-piece" className="hover:text-white transition-colors">One Piece</Link></li>
-              <li><Link href="/series/spy-x-family" className="hover:text-white transition-colors">Spy x Family</Link></li>
-              <li><Link href="/series/mobile-suit-gundam" className="hover:text-white transition-colors">Mobile Suit Gundam</Link></li>
+              <li><Link href="/products?series=jujutsu-kaisen" className="hover:text-white transition-colors">Jujutsu Kaisen</Link></li>
+              <li><Link href="/products?series=one-piece" className="hover:text-white transition-colors">One Piece</Link></li>
+              <li><Link href="/products?series=spy-x-family" className="hover:text-white transition-colors">Spy x Family</Link></li>
+              <li><Link href="/products?series=mobile-suit-gundam" className="hover:text-white transition-colors">Mobile Suit Gundam</Link></li>
             </ul>
           </div>
 

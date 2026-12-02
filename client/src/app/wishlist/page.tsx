@@ -102,13 +102,13 @@ export default function WishlistPage() {
                 className="bg-white rounded-2xl border border-gray-100 overflow-hidden shadow-xs hover:shadow-md hover:border-gray-200 transition-all flex flex-col group"
               >
                 {/* Image & Badges */}
-                <div className="relative aspect-square bg-gray-50 overflow-hidden">
+                <div className="relative aspect-[4/5] bg-gray-50 overflow-hidden">
                   {product.images?.[0]?.imageUrl ? (
                     <Image
                       src={product.images[0].imageUrl}
                       alt={product.name}
                       fill
-                      className="object-cover group-hover:scale-105 transition-transform duration-300"
+                      className="object-cover object-top group-hover:scale-105 transition-transform duration-300"
                       sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
                     />
                   ) : (

@@ -108,7 +108,7 @@ async function main() {
       manufacturerId: mfgGoodSmile.id,
       avgRating: 5.0,
       reviewCount: 4,
-      imageUrl: "https://images.unsplash.com/photo-1613376023733-0a73315d9b06?w=800",
+      imageUrl: "/images/products/frieren-figure.jpg",
     },
     {
       name: "Mô hình Rem 1/7 Neon City Ver. - Re:ZERO (SHIBUYA SCRAMBLE)",
@@ -131,7 +131,7 @@ async function main() {
       manufacturerId: mfgEstream.id,
       avgRating: 4.9,
       reviewCount: 7,
-      imageUrl: "https://images.unsplash.com/photo-1580477667995-2b94f01c9516?w=800",
+      imageUrl: "/images/products/rem-neon-city.jpg",
     },
     {
       name: "Mô hình Makima 1/7 Chainsaw Man - Good Smile Company Official",
@@ -153,7 +153,7 @@ async function main() {
       manufacturerId: mfgGoodSmile.id,
       avgRating: 4.9,
       reviewCount: 9,
-      imageUrl: "https://images.unsplash.com/photo-1612036782180-6f0b6cd846fe?w=800",
+      imageUrl: "/images/products/makima-figure.jpg",
     },
     {
       name: "Mô hình Hatsune Miku 1/7 Land of the Eternal - Good Smile Company",
@@ -175,7 +175,7 @@ async function main() {
       manufacturerId: mfgGoodSmile.id,
       avgRating: 5.0,
       reviewCount: 15,
-      imageUrl: "https://images.unsplash.com/photo-1601850494422-3cf14624b0b3?w=800",
+      imageUrl: "/images/products/hatsune-miku-figure.jpg",
     },
     {
       name: "Mô hình Ai Hoshino 1/7 Stage Ver. - Oshi no Ko (Kotobukiya)",
@@ -197,7 +197,7 @@ async function main() {
       manufacturerId: mfgKotobukiya.id,
       avgRating: 4.8,
       reviewCount: 6,
-      imageUrl: "https://images.unsplash.com/photo-1541562232579-512a21360020?w=800",
+      imageUrl: "/images/products/ai-hoshino-figure.jpg",
     },
     {
       name: "Mô hình Chisato Nishikigi 1/7 Café LycoReco - Lycoris Recoil",
@@ -219,7 +219,7 @@ async function main() {
       manufacturerId: mfgGoodSmile.id,
       avgRating: 4.9,
       reviewCount: 5,
-      imageUrl: "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=800",
+      imageUrl: "/images/products/chisato-figure.jpg",
     },
     {
       name: "Light Novel Re:ZERO - Bắt Đầu Lại Ở Thế Giới Khác (Combo Tập 1 - 5)",
@@ -240,7 +240,7 @@ async function main() {
       manufacturerId: mfgKotobukiya.id,
       avgRating: 4.9,
       reviewCount: 21,
-      imageUrl: "https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=800",
+      imageUrl: "/images/products/rezero-ln.jpg",
     },
     {
       name: "Manga Sousou no Frieren (Pháp Sư Tiễn Táng) - Tập 12 Bản Giới Hạn",
@@ -261,7 +261,7 @@ async function main() {
       manufacturerId: mfgBandai.id,
       avgRating: 5.0,
       reviewCount: 34,
-      imageUrl: "https://images.unsplash.com/photo-1532012197267-da84d127e765?w=800",
+      imageUrl: "/images/products/frieren-manga-12.jpg",
     },
   ];
 

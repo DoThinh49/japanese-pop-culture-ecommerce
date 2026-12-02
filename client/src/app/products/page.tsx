@@ -312,15 +312,15 @@ function ProductsContent() {
                   className="group bg-white rounded-2xl border border-gray-100 shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden flex flex-col"
                 >
                   {/* Image */}
-                  <div className="relative aspect-square bg-gray-50 overflow-hidden">
+                  <div className="relative aspect-[4/5] bg-gray-50 overflow-hidden">
                     <Image
                       src={
                         item.images?.[0]?.imageUrl ||
-                        'https://images.unsplash.com/photo-1607604276583-eef5d076aa5f?w=600'
+                        '/images/products/gojo-shibuya.jpg'
                       }
                       alt={item.name}
                       fill
-                      className="object-cover group-hover:scale-105 transition-transform duration-300"
+                      className="object-cover object-top group-hover:scale-105 transition-transform duration-300"
                     />
 
                     {/* Badge */}

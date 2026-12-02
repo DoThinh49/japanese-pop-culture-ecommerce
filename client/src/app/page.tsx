@@ -101,31 +101,31 @@ export default async function HomePage() {
       name: 'Mô hình & Figure',
       slug: 'mo-hinh-figure',
       count: 'Scale, Nendoroid, Pop Up',
-      image: 'https://images.unsplash.com/photo-1607604276583-eef5d076aa5f?w=600',
+      image: '/images/products/rem-neon-city.jpg',
     },
     {
       name: 'Manga & Light Novel',
       slug: 'manga-light-novel',
       count: 'Bản quyền & Artbook',
-      image: 'https://images.unsplash.com/photo-1618365908648-e71bd5716cba?w=600',
+      image: '/images/products/frieren-manga-12.jpg',
     },
     {
       name: 'Phụ kiện & Standee',
       slug: 'phu-kien-suu-tam',
       count: 'Acrylic, Huy hiệu, Shikishi',
-      image: 'https://images.unsplash.com/photo-1563089145-599997674d42?w=600',
+      image: '/images/categories/standee.jpg',
     },
     {
       name: 'Gunpla & Model Kit',
       slug: 'gunpla-model-kit',
       count: 'HG, RG, MG chính hãng Bandai',
-      image: 'https://images.unsplash.com/photo-1594787318286-3d835c1d207f?w=600',
+      image: '/images/categories/gunpla.jpg',
     },
     {
       name: 'Thời trang',
       slug: 'thoi-trang',
       count: 'Hoodie, Graphic Tee & Haori',
-      image: 'https://images.unsplash.com/photo-1521572267360-ee0c2909d518?w=600',
+      image: '/images/categories/fashion.jpg',
     },
   ];
 
@@ -171,17 +171,17 @@ export default async function HomePage() {
               <div className="lg:col-span-5">
                 <Link
                   href={`/products/${heroProduct.slug}`}
-                  className="group block bg-white/10 hover:bg-white/15 backdrop-blur-md border border-white/15 rounded-3xl p-4 shadow-2xl transition-all duration-300"
+                  className="group block max-w-sm mx-auto lg:ml-auto bg-white/10 hover:bg-white/15 backdrop-blur-md border border-white/15 rounded-3xl p-4 shadow-2xl transition-all duration-300"
                 >
-                  <div className="relative aspect-[4/3] w-full rounded-2xl overflow-hidden bg-slate-900">
+                  <div className="relative aspect-[4/5] w-full rounded-2xl overflow-hidden bg-slate-900">
                     <Image
                       src={
                         heroProduct.images?.[0]?.imageUrl ||
-                        'https://images.unsplash.com/photo-1607604276583-eef5d076aa5f?w=800'
+                        '/images/products/gojo-shibuya.jpg'
                       }
                       alt={heroProduct.name}
                       fill
-                      className="object-cover group-hover:scale-105 transition-transform duration-500"
+                      className="object-cover object-top group-hover:scale-105 transition-transform duration-500"
                     />
                     <div className="absolute top-3 left-3 flex items-center gap-2">
                       <span className="px-2.5 py-1 rounded-full bg-red-600 text-white text-[10px] font-black uppercase tracking-wider shadow-md">
@@ -278,19 +278,22 @@ export default async function HomePage() {
             <Link
               key={cat.slug}
               href={`/products?category=${cat.slug}`}
-              className="group relative h-48 rounded-2xl overflow-hidden shadow-sm border border-gray-100 block"
+              className="group bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-xl border border-gray-100 hover:border-red-200 transition-all duration-300 flex flex-col"
             >
-              <Image
-                src={cat.image}
-                alt={cat.name}
-                fill
-                className="object-cover group-hover:scale-110 transition-transform duration-500"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-gray-950 via-gray-950/40 to-transparent p-4 flex flex-col justify-end text-white">
-                <h3 className="font-bold text-sm group-hover:text-red-400 transition-colors">
-                  {cat.name}
+              <div className="relative aspect-[4/5] w-full bg-gray-50 overflow-hidden">
+                <Image
+                  src={cat.image}
+                  alt={cat.name}
+                  fill
+                  className="object-cover object-top group-hover:scale-105 transition-transform duration-500"
+                />
+              </div>
+              <div className="p-3.5 bg-white border-t border-gray-100 flex-1 flex flex-col justify-center">
+                <h3 className="font-bold text-xs sm:text-sm text-gray-900 group-hover:text-red-600 transition-colors flex items-center justify-between gap-1">
+                  <span className="truncate">{cat.name}</span>
+                  <ArrowRight className="w-3.5 h-3.5 text-gray-400 group-hover:text-red-600 group-hover:translate-x-0.5 transition-all flex-shrink-0" />
                 </h3>
-                <p className="text-[11px] text-gray-300">{cat.count}</p>
+                <p className="text-[11px] text-gray-500 mt-0.5 line-clamp-1">{cat.count}</p>
               </div>
             </Link>
           ))}
@@ -322,15 +325,15 @@ export default async function HomePage() {
               className="group bg-white rounded-2xl border border-gray-100 shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden flex flex-col"
             >
               {/* Product Image */}
-              <div className="relative aspect-square bg-gray-50 overflow-hidden">
+              <Link href={`/products/${item.slug}`} className="relative aspect-[4/5] bg-gray-50 overflow-hidden block">
                 <Image
                   src={
                     item.images?.[0]?.imageUrl ||
-                    'https://images.unsplash.com/photo-1607604276583-eef5d076aa5f?w=600'
+                    '/images/products/gojo-shibuya.jpg'
                   }
                   alt={item.name}
                   fill
-                  className="object-cover group-hover:scale-105 transition-transform duration-300"
+                  className="object-cover object-top group-hover:scale-105 transition-transform duration-300"
                 />
 
                 {/* Status Badge */}
@@ -351,7 +354,7 @@ export default async function HomePage() {
                     {item.scale}
                   </span>
                 )}
-              </div>
+              </Link>
 
               {/* Info */}
               <div className="p-4 flex-1 flex flex-col justify-between space-y-3">
@@ -359,9 +362,11 @@ export default async function HomePage() {
                   <p className="text-[11px] font-semibold text-red-600">
                     {item.series?.name || item.category?.name}
                   </p>
-                  <h3 className="font-semibold text-xs text-gray-900 line-clamp-2 group-hover:text-red-600 transition-colors">
-                    {item.name}
-                  </h3>
+                  <Link href={`/products/${item.slug}`} className="block">
+                    <h3 className="font-semibold text-xs text-gray-900 line-clamp-2 group-hover:text-red-600 transition-colors">
+                      {item.name}
+                    </h3>
+                  </Link>
                 </div>
 
                 <div className="space-y-2 pt-2 border-t border-gray-50">

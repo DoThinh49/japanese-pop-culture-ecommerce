@@ -218,13 +218,13 @@ export default function ProductDetailPage() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
         {/* Left Gallery (5 cols) */}
         <div className="lg:col-span-6 space-y-4">
-          <div className="relative aspect-square rounded-2xl overflow-hidden bg-white border border-gray-100 shadow-sm">
+          <div className="relative aspect-[4/5] rounded-2xl overflow-hidden bg-gray-50 border border-gray-100 shadow-sm">
             <Image
-              src={selectedImage || 'https://images.unsplash.com/photo-1607604276583-eef5d076aa5f?w=800'}
+              src={selectedImage || '/images/products/gojo-shibuya.jpg'}
               alt={product.name}
               fill
               priority
-              className="object-cover"
+              className="object-cover object-top"
             />
             {isPreorder ? (
               <span className="absolute top-4 left-4 px-3 py-1 bg-amber-500 text-white text-xs font-black rounded-lg uppercase tracking-wider shadow-lg">
@@ -254,7 +254,7 @@ export default function ProductDetailPage() {
                     src={img.imageUrl}
                     alt="thumbnail"
                     fill
-                    className="object-cover"
+                    className="object-contain p-1 bg-gray-50"
                   />
                 </button>
               ))}

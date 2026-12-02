@@ -8,7 +8,6 @@ import {
   ShieldCheck,
   Building2,
   Clock,
-  ArrowLeft,
   CheckCircle2,
   XCircle,
   HelpCircle,

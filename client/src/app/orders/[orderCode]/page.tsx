@@ -4,7 +4,7 @@ import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useParams } from 'next/navigation';
-import { CheckCircle2, Clock, PackageCheck, MapPin, ArrowRight } from 'lucide-react';
+import { CheckCircle2, Clock, PackageCheck, MapPin, ArrowRight, XCircle } from 'lucide-react';
 import api from '@/lib/api';
 
 interface OrderDetail {
@@ -47,6 +47,8 @@ export default function OrderDetailPage() {
 
   const [order, setOrder] = useState<OrderDetail | null>(null);
   const [loading, setLoading] = useState(true);
+  const [cancelling, setCancelling] = useState(false);
+  const [cancelError, setCancelError] = useState('');
 
   useEffect(() => {
     async function fetchOrder() {
@@ -61,6 +63,25 @@ export default function OrderDetailPage() {
     }
     if (orderCode) fetchOrder();
   }, [orderCode]);
+
+  const handleCancelOrder = async () => {
+    if (!order) return;
+    if (!confirm(`Bạn có chắc chắn muốn hủy đơn hàng ${order.orderCode}?`)) return;
+
+    setCancelling(true);
+    setCancelError('');
+    try {
+      const res = await api.patch(`/orders/${order.orderCode}/cancel`, {
+        reason: 'Khách hàng yêu cầu hủy đơn',
+      });
+      setOrder(res.data.data);
+    } catch (err: unknown) {
+      const error = err as { response?: { data?: { message?: string; error?: string } } };
+      setCancelError(error.response?.data?.message || error.response?.data?.error || 'Không thể hủy đơn hàng');
+    } finally {
+      setCancelling(false);
+    }
+  };
 
   if (loading) {
     return (
@@ -85,18 +106,31 @@ export default function OrderDetailPage() {
   }
 
   const isPaid = order.paymentStatus === 'FULLY_PAID';
+  const isCancelled = order.orderStatus === 'CANCELLED';
 
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
-      {/* Success Hero Card */}
+      {/* Success / Status Hero Card */}
       <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 sm:p-8 text-center space-y-4">
-        <div className="w-16 h-16 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto">
-          <CheckCircle2 className="w-10 h-10" />
+        <div
+          className={`w-16 h-16 rounded-full flex items-center justify-center mx-auto ${
+            isCancelled ? 'bg-rose-50 text-rose-600' : 'bg-emerald-50 text-emerald-600'
+          }`}
+        >
+          {isCancelled ? <XCircle className="w-10 h-10" /> : <CheckCircle2 className="w-10 h-10" />}
         </div>
         <div>
-          <h1 className="text-2xl font-black text-gray-900">Đặt Hàng Thành Công!</h1>
+          <h1 className="text-2xl font-black text-gray-900">
+            {isCancelled ? 'Đơn Hàng Đã Bị Hủy' : 'Đặt Hàng Thành Công!'}
+          </h1>
           <p className="text-xs text-gray-500 mt-1">
-            Cảm ơn bạn đã mua sắm tại <strong>Akiba Store</strong>. Đơn hàng của bạn đã được tiếp nhận.
+            {isCancelled
+              ? 'Đơn hàng này đã được hủy và hoàn lại số lượng tồn kho / điểm thưởng (nếu có).'
+              : (
+                <>
+                  Cảm ơn bạn đã mua sắm tại <strong>Akiba Store</strong>. Đơn hàng của bạn đã được tiếp nhận.
+                </>
+              )}
           </p>
         </div>
 
@@ -237,6 +271,23 @@ export default function OrderDetailPage() {
               </div>
             </div>
           </div>
+
+          {cancelError && (
+            <div className="p-3 bg-rose-50 border border-rose-200 text-rose-700 rounded-xl text-xs font-medium">
+              {cancelError}
+            </div>
+          )}
+
+          {order.orderStatus === 'PENDING' && (
+            <button
+              onClick={handleCancelOrder}
+              disabled={cancelling}
+              className="w-full py-3 bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 font-bold rounded-xl shadow-xs transition-all flex items-center justify-center gap-2 text-xs disabled:opacity-50"
+            >
+              <XCircle className="w-4 h-4" />
+              <span>{cancelling ? 'Đang hủy đơn...' : 'Hủy đơn hàng này'}</span>
+            </button>
+          )}
 
           <Link
             href="/"

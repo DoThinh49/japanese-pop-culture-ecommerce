@@ -293,6 +293,84 @@ export class OrderService {
 
     return order;
   }
+
+  async cancelOrder(orderCode: string, userId: number, reason?: string) {
+    const order = await prisma.order.findFirst({
+      where: { orderCode, userId },
+      include: { items: true },
+    });
+
+    if (!order) {
+      throw new Error("Không tìm thấy đơn hàng");
+    }
+
+    if (order.orderStatus !== OrderStatus.PENDING) {
+      throw new Error("Chỉ có thể hủy đơn hàng khi đang ở trạng thái Chờ xác nhận");
+    }
+
+    return prisma.$transaction(async (tx) => {
+      // 1. Update order status & log history
+      const updated = await tx.order.update({
+        where: { id: order.id },
+        data: {
+          orderStatus: OrderStatus.CANCELLED,
+          history: {
+            create: {
+              fromStatus: order.orderStatus,
+              toStatus: OrderStatus.CANCELLED,
+              note: reason?.trim() || "Khách hàng tự hủy đơn hàng",
+            },
+          },
+        },
+        include: {
+          items: {
+            include: {
+              product: {
+                select: {
+                  id: true,
+                  name: true,
+                  slug: true,
+                  scale: true,
+                  images: { select: { imageUrl: true }, take: 1 },
+                },
+              },
+            },
+          },
+          address: true,
+          voucher: true,
+          history: { orderBy: { createdAt: "asc" } },
+          transactions: true,
+        },
+      });
+
+      // 2. Restore product stock
+      for (const item of order.items) {
+        await tx.product.update({
+          where: { id: item.productId },
+          data: { stockQuantity: { increment: item.quantity } },
+        });
+      }
+
+      // 3. Refund Otaku Points if used
+      if (order.pointsUsed > 0) {
+        await tx.user.update({
+          where: { id: userId },
+          data: { otakuPoints: { increment: order.pointsUsed } },
+        });
+        await tx.pointTransaction.create({
+          data: {
+            userId,
+            orderId: order.id,
+            type: "EARN",
+            points: order.pointsUsed,
+            description: `Hoàn lại ${order.pointsUsed} điểm Otaku do hủy đơn hàng ${order.orderCode}`,
+          },
+        });
+      }
+
+      return updated;
+    });
+  }
 }
 
 export const orderService = new OrderService();

@@ -1,6 +1,7 @@
 import { Router } from "express";
 import adminController from "../controllers/admin.controller.js";
 import { authenticate, authorize } from "../middlewares/auth.middleware.js";
+import { uploadProductImages } from "../middlewares/upload.middleware.js";
 import { Role } from "@prisma/client";
 
 const router = Router();
@@ -20,6 +21,7 @@ router.get("/products", adminController.getProducts);
 router.post("/products", adminController.createProduct);
 router.put("/products/:id", adminController.updateProduct);
 router.delete("/products/:id", adminController.deleteProduct);
+router.post("/upload", uploadProductImages.array("images", 10), adminController.uploadImages);
 
 // Voucher management
 router.get("/vouchers", adminController.getVouchers);

@@ -339,21 +339,24 @@ export class AdminService {
     id: number,
     data: {
       name?: string;
+      sku?: string;
       description?: string;
       price?: number;
-      originalPrice?: number;
+      originalPrice?: number | null;
+      depositPercentage?: number;
       stockQuantity?: number;
       condition?: ProductCondition;
       scale?: string;
       material?: string;
-      heightCm?: number;
+      heightCm?: number | null;
+      releaseDate?: string | null;
       status?: ProductStatus;
       isFeatured?: boolean;
       isActive?: boolean;
       categoryId?: number;
-      seriesId?: number;
-      characterId?: number;
-      manufacturerId?: number;
+      seriesId?: number | null;
+      characterId?: number | null;
+      manufacturerId?: number | null;
       imageUrls?: string[];
     }
   ) {
@@ -364,14 +367,19 @@ export class AdminService {
 
     const updateData: any = {};
     if (data.name !== undefined) updateData.name = data.name;
+    if (data.sku !== undefined) updateData.sku = data.sku;
     if (data.description !== undefined) updateData.description = data.description;
     if (data.price !== undefined) updateData.price = data.price;
     if (data.originalPrice !== undefined) updateData.originalPrice = data.originalPrice;
+    if (data.depositPercentage !== undefined) updateData.depositPercentage = data.depositPercentage;
     if (data.stockQuantity !== undefined) updateData.stockQuantity = Number(data.stockQuantity);
     if (data.condition !== undefined) updateData.condition = data.condition;
     if (data.scale !== undefined) updateData.scale = data.scale;
     if (data.material !== undefined) updateData.material = data.material;
     if (data.heightCm !== undefined) updateData.heightCm = data.heightCm;
+    if (data.releaseDate !== undefined) {
+      updateData.releaseDate = data.releaseDate ? new Date(data.releaseDate) : null;
+    }
     if (data.status !== undefined) updateData.status = data.status;
     if (data.isFeatured !== undefined) updateData.isFeatured = data.isFeatured;
     if (data.isActive !== undefined) updateData.isActive = data.isActive;
@@ -380,15 +388,17 @@ export class AdminService {
     if (data.characterId !== undefined) updateData.characterId = data.characterId ? Number(data.characterId) : null;
     if (data.manufacturerId !== undefined) updateData.manufacturerId = data.manufacturerId ? Number(data.manufacturerId) : null;
 
-    if (data.imageUrls && data.imageUrls.length > 0) {
+    if (data.imageUrls !== undefined) {
       await prisma.productImage.deleteMany({ where: { productId: id } });
-      updateData.images = {
-        create: data.imageUrls.map((url, idx) => ({
-          imageUrl: url,
-          sortOrder: idx,
-          isPrimary: idx === 0,
-        })),
-      };
+      if (data.imageUrls.length > 0) {
+        updateData.images = {
+          create: data.imageUrls.map((url, idx) => ({
+            imageUrl: url,
+            sortOrder: idx,
+            isPrimary: idx === 0,
+          })),
+        };
+      }
     }
 
     return prisma.product.update({

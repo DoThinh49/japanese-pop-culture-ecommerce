@@ -43,6 +43,18 @@ export class OrderController {
       return sendError(res, error.message || "Không tìm thấy đơn hàng", 404);
     }
   }
+
+  async cancelOrder(req: AuthRequest, res: Response) {
+    try {
+      const { orderCode } = req.params;
+      const userId = req.user!.userId;
+      const reason = req.body?.reason as string | undefined;
+      const order = await orderService.cancelOrder(orderCode, userId, reason);
+      return sendSuccess(res, order, "Hủy đơn hàng thành công");
+    } catch (error: any) {
+      return sendError(res, error.message || "Không thể hủy đơn hàng", 400);
+    }
+  }
 }
 
 export const orderController = new OrderController();

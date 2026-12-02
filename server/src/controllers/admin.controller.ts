@@ -108,6 +108,22 @@ export class AdminController {
       return sendError(res, error.message || "Lỗi tải danh sách người dùng", 400);
     }
   }
+
+  async uploadImages(req: Request, res: Response) {
+    try {
+      const files = req.files as Express.Multer.File[] | undefined;
+      if (!files || files.length === 0) {
+        return sendError(res, "Vui lòng chọn ít nhất một file ảnh", 400);
+      }
+
+      const baseUrl = `${req.protocol}://${req.get("host")}`;
+      const urls = files.map((file) => `${baseUrl}/uploads/products/${file.filename}`);
+
+      return sendSuccess(res, { urls }, "Tải ảnh lên thành công", 201);
+    } catch (error: any) {
+      return sendError(res, error.message || "Tải ảnh lên thất bại", 400);
+    }
+  }
 }
 
 export const adminController = new AdminController();

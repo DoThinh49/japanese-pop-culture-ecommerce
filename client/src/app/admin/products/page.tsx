@@ -11,6 +11,10 @@ import {
   AlertCircle,
   X,
   ExternalLink,
+  Upload,
+  ImagePlus,
+  Loader2,
+  Pencil,
 } from 'lucide-react';
 import api from '@/lib/api';
 
@@ -19,12 +23,22 @@ interface Product {
   name: string;
   slug: string;
   sku: string;
+  description?: string | null;
   price: number;
-  originalPrice?: number;
+  originalPrice?: number | null;
+  depositPercentage?: number | null;
   stockQuantity: number;
+  condition?: string;
+  scale?: string | null;
+  material?: string | null;
+  heightCm?: number | null;
+  releaseDate?: string | null;
   status: string;
   isFeatured: boolean;
   isActive: boolean;
+  categoryId?: number;
+  seriesId?: number | null;
+  manufacturerId?: number | null;
   category?: { id: number; name: string };
   series?: { id: number; name: string };
   manufacturer?: { id: number; name: string };
@@ -37,9 +51,17 @@ interface Category {
   slug: string;
 }
 
+interface CatalogOption {
+  id: number;
+  name: string;
+  slug: string;
+}
+
 export default function AdminProductsPage() {
   const [products, setProducts] = useState<Product[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
+  const [seriesList, setSeriesList] = useState<CatalogOption[]>([]);
+  const [manufacturers, setManufacturers] = useState<CatalogOption[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('');
@@ -48,31 +70,46 @@ export default function AdminProductsPage() {
 
   // Modal State
   const [showModal, setShowModal] = useState(false);
+  const [editingProductId, setEditingProductId] = useState<number | null>(null);
   const [formLoading, setFormLoading] = useState(false);
+  const [uploadingImages, setUploadingImages] = useState(false);
   const [formError, setFormError] = useState('');
   const [formSuccess, setFormSuccess] = useState('');
+  const [urlInput, setUrlInput] = useState('');
 
   const [formData, setFormData] = useState({
     name: '',
     sku: '',
     categoryId: 1,
+    seriesId: '',
+    manufacturerId: '',
     price: '',
     originalPrice: '',
     stockQuantity: '10',
+    condition: 'NEW_SEALED',
     scale: '1/7',
     material: 'PVC, ABS',
+    heightCm: '',
     status: 'IN_STOCK',
+    depositPercentage: '30',
+    releaseDate: '',
     isFeatured: false,
-    imageUrl: '',
+    imageUrls: [] as string[],
     description: '',
   });
 
   const loadCategories = async () => {
     try {
-      const res = await api.get('/catalog/categories');
-      setCategories(res.data.data || []);
-      if (res.data.data?.length > 0) {
-        setFormData((prev) => ({ ...prev, categoryId: res.data.data[0].id }));
+      const [catRes, serRes, mfgRes] = await Promise.all([
+        api.get('/catalog/categories'),
+        api.get('/catalog/series'),
+        api.get('/catalog/manufacturers'),
+      ]);
+      setCategories(catRes.data.data || []);
+      setSeriesList(serRes.data.data || []);
+      setManufacturers(mfgRes.data.data || []);
+      if (catRes.data.data?.length > 0) {
+        setFormData((prev) => ({ ...prev, categoryId: catRes.data.data[0].id }));
       }
     } catch (err) {
       console.error('Error fetching categories:', err);
@@ -104,54 +141,181 @@ export default function AdminProductsPage() {
     loadProducts();
   }, [loadProducts]);
 
-  const handleCreateProduct = async (e: React.FormEvent) => {
+  const resetForm = () => {
+    setUrlInput('');
+    setFormError('');
+    setFormSuccess('');
+    setFormData({
+      name: '',
+      sku: '',
+      categoryId: categories[0]?.id || 1,
+      seriesId: '',
+      manufacturerId: '',
+      price: '',
+      originalPrice: '',
+      stockQuantity: '10',
+      condition: 'NEW_SEALED',
+      scale: '1/7',
+      material: 'PVC, ABS',
+      heightCm: '',
+      status: 'IN_STOCK',
+      depositPercentage: '30',
+      releaseDate: '',
+      isFeatured: false,
+      imageUrls: [],
+      description: '',
+    });
+  };
+
+  const openCreateModal = () => {
+    setEditingProductId(null);
+    resetForm();
+    setShowModal(true);
+  };
+
+  const openEditModal = (p: Product) => {
+    setEditingProductId(p.id);
+    setUrlInput('');
+    setFormError('');
+    setFormSuccess('');
+    setFormData({
+      name: p.name,
+      sku: p.sku,
+      categoryId: p.category?.id || p.categoryId || categories[0]?.id || 1,
+      seriesId: p.series?.id ? String(p.series.id) : p.seriesId ? String(p.seriesId) : '',
+      manufacturerId: p.manufacturer?.id
+        ? String(p.manufacturer.id)
+        : p.manufacturerId
+        ? String(p.manufacturerId)
+        : '',
+      price: String(Number(p.price)),
+      originalPrice: p.originalPrice ? String(Number(p.originalPrice)) : '',
+      stockQuantity: String(p.stockQuantity),
+      condition: p.condition || 'NEW_SEALED',
+      scale: p.scale || '',
+      material: p.material || '',
+      heightCm: p.heightCm ? String(Number(p.heightCm)) : '',
+      status: p.status || 'IN_STOCK',
+      depositPercentage: p.depositPercentage ? String(Number(p.depositPercentage)) : '30',
+      releaseDate: p.releaseDate ? String(p.releaseDate).slice(0, 10) : '',
+      isFeatured: Boolean(p.isFeatured),
+      imageUrls: p.images?.map((img) => img.imageUrl) || [],
+      description: p.description || '',
+    });
+    setShowModal(true);
+  };
+
+  const handleSaveProduct = async (e: React.FormEvent) => {
     e.preventDefault();
     setFormLoading(true);
     setFormError('');
     setFormSuccess('');
 
     try {
-      await api.post('/admin/products', {
+      const finalImageUrls = [...formData.imageUrls];
+      if (urlInput.trim() && !finalImageUrls.includes(urlInput.trim())) {
+        finalImageUrls.push(urlInput.trim());
+      }
+
+      const payload = {
         name: formData.name,
         sku: formData.sku,
         categoryId: Number(formData.categoryId),
+        seriesId: formData.seriesId ? Number(formData.seriesId) : null,
+        manufacturerId: formData.manufacturerId ? Number(formData.manufacturerId) : null,
         price: Number(formData.price),
-        originalPrice: formData.originalPrice ? Number(formData.originalPrice) : undefined,
+        originalPrice: formData.originalPrice ? Number(formData.originalPrice) : null,
         stockQuantity: Number(formData.stockQuantity),
+        condition: formData.condition,
         scale: formData.scale,
         material: formData.material,
+        heightCm: formData.heightCm ? Number(formData.heightCm) : null,
         status: formData.status,
+        depositPercentage:
+          formData.status === 'PRE_ORDER' ? Number(formData.depositPercentage) : undefined,
+        releaseDate:
+          formData.status === 'PRE_ORDER' && formData.releaseDate ? formData.releaseDate : null,
         isFeatured: formData.isFeatured,
         description: formData.description,
-        imageUrls: formData.imageUrl ? [formData.imageUrl] : [],
-      });
+        imageUrls: finalImageUrls,
+      };
 
-      setFormSuccess('Thêm sản phẩm mới thành công!');
+      if (editingProductId) {
+        await api.put(`/admin/products/${editingProductId}`, payload);
+        setFormSuccess('Cập nhật sản phẩm thành công!');
+      } else {
+        await api.post('/admin/products', {
+          ...payload,
+          seriesId: payload.seriesId ?? undefined,
+          manufacturerId: payload.manufacturerId ?? undefined,
+          originalPrice: payload.originalPrice ?? undefined,
+          heightCm: payload.heightCm ?? undefined,
+          releaseDate: payload.releaseDate ?? undefined,
+        });
+        setFormSuccess('Thêm sản phẩm mới thành công!');
+      }
+
       setTimeout(() => {
         setShowModal(false);
-        setFormSuccess('');
-        setFormData({
-          name: '',
-          sku: '',
-          categoryId: categories[0]?.id || 1,
-          price: '',
-          originalPrice: '',
-          stockQuantity: '10',
-          scale: '1/7',
-          material: 'PVC, ABS',
-          status: 'IN_STOCK',
-          isFeatured: false,
-          imageUrl: '',
-          description: '',
-        });
+        setEditingProductId(null);
+        resetForm();
         loadProducts();
-      }, 1000);
+      }, 900);
     } catch (err: unknown) {
-      const error = err as { response?: { data?: { message?: string } } };
-      setFormError(error.response?.data?.message || 'Không thể thêm sản phẩm');
+      const error = err as { response?: { data?: { message?: string; error?: string } } };
+      setFormError(
+        error.response?.data?.message ||
+          error.response?.data?.error ||
+          (editingProductId ? 'Không thể cập nhật sản phẩm' : 'Không thể thêm sản phẩm')
+      );
     } finally {
       setFormLoading(false);
     }
+  };
+
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = e.target.files;
+    if (!files || files.length === 0) return;
+
+    setUploadingImages(true);
+    setFormError('');
+    try {
+      const data = new FormData();
+      Array.from(files).forEach((file) => {
+        data.append('images', file);
+      });
+
+      const res = await api.post('/admin/upload', data, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      });
+      const uploadedUrls: string[] = res.data.data?.urls || [];
+      setFormData((prev) => ({
+        ...prev,
+        imageUrls: [...prev.imageUrls, ...uploadedUrls],
+      }));
+    } catch (err: unknown) {
+      const error = err as { response?: { data?: { message?: string; error?: string } } };
+      setFormError(error.response?.data?.message || error.response?.data?.error || 'Không thể tải ảnh từ máy lên');
+    } finally {
+      setUploadingImages(false);
+      e.target.value = '';
+    }
+  };
+
+  const handleAddUrl = () => {
+    const trimmed = urlInput.trim();
+    if (!trimmed) return;
+    if (!formData.imageUrls.includes(trimmed)) {
+      setFormData((prev) => ({ ...prev, imageUrls: [...prev.imageUrls, trimmed] }));
+    }
+    setUrlInput('');
+  };
+
+  const handleRemoveImage = (index: number) => {
+    setFormData((prev) => ({
+      ...prev,
+      imageUrls: prev.imageUrls.filter((_, idx) => idx !== index),
+    }));
   };
 
   const handleDelete = async (id: number) => {
@@ -179,7 +343,7 @@ export default function AdminProductsPage() {
           </p>
         </div>
         <button
-          onClick={() => setShowModal(true)}
+          onClick={openCreateModal}
           className="inline-flex items-center gap-2 px-4 py-2.5 bg-red-600 hover:bg-red-700 text-white text-xs font-bold rounded-xl transition-all shadow-md shadow-red-600/20"
         >
           <Plus className="w-4 h-4" />
@@ -315,13 +479,22 @@ export default function AdminProductsPage() {
                       </span>
                     </td>
                     <td className="py-3.5 px-4 text-right">
-                      <button
-                        onClick={() => handleDelete(p.id)}
-                        className="p-1.5 text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 rounded-lg transition-colors"
-                        title="Xóa sản phẩm"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
+                      <div className="inline-flex items-center gap-1">
+                        <button
+                          onClick={() => openEditModal(p)}
+                          className="p-1.5 text-slate-400 hover:text-amber-400 hover:bg-amber-500/10 rounded-lg transition-colors"
+                          title="Sửa sản phẩm"
+                        >
+                          <Pencil className="w-4 h-4" />
+                        </button>
+                        <button
+                          onClick={() => handleDelete(p.id)}
+                          className="p-1.5 text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 rounded-lg transition-colors"
+                          title="Xóa sản phẩm"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))
@@ -356,12 +529,14 @@ export default function AdminProductsPage() {
         )}
       </div>
 
-      {/* Modal: Create Product */}
+      {/* Modal: Create / Edit Product */}
       {showModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-xs animate-in fade-in duration-150">
           <div className="bg-slate-900 border border-slate-800 rounded-3xl max-w-2xl w-full p-6 sm:p-8 max-h-[90vh] overflow-y-auto text-xs shadow-2xl">
             <div className="flex items-center justify-between pb-4 border-b border-slate-800 mb-6">
-              <h3 className="text-base font-black text-white">Thêm Sản Phẩm Mới</h3>
+              <h3 className="text-base font-black text-white">
+                {editingProductId ? 'Chỉnh Sửa Sản Phẩm' : 'Thêm Sản Phẩm Mới'}
+              </h3>
               <button
                 onClick={() => setShowModal(false)}
                 className="p-1 text-slate-400 hover:text-white"
@@ -384,7 +559,7 @@ export default function AdminProductsPage() {
               </div>
             )}
 
-            <form onSubmit={handleCreateProduct} className="space-y-4">
+            <form onSubmit={handleSaveProduct} className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="sm:col-span-2">
                   <label className="block text-slate-300 font-bold mb-1">Tên sản phẩm *</label>
@@ -420,6 +595,38 @@ export default function AdminProductsPage() {
                     {categories.map((cat) => (
                       <option key={cat.id} value={cat.id}>
                         {cat.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-slate-300 font-bold mb-1">Series (Anime / Manga)</label>
+                  <select
+                    value={formData.seriesId}
+                    onChange={(e) => setFormData({ ...formData, seriesId: e.target.value })}
+                    className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-white focus:outline-none focus:border-red-500"
+                  >
+                    <option value="">-- Không chọn --</option>
+                    {seriesList.map((s) => (
+                      <option key={s.id} value={s.id}>
+                        {s.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-slate-300 font-bold mb-1">Hãng sản xuất</label>
+                  <select
+                    value={formData.manufacturerId}
+                    onChange={(e) => setFormData({ ...formData, manufacturerId: e.target.value })}
+                    className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-white focus:outline-none focus:border-red-500"
+                  >
+                    <option value="">-- Không chọn --</option>
+                    {manufacturers.map((m) => (
+                      <option key={m.id} value={m.id}>
+                        {m.name}
                       </option>
                     ))}
                   </select>
@@ -472,6 +679,56 @@ export default function AdminProductsPage() {
                   </select>
                 </div>
 
+                {formData.status === 'PRE_ORDER' && (
+                  <>
+                    <div>
+                      <label className="block text-amber-400 font-bold mb-1">Tỷ lệ đặt cọc (%)</label>
+                      <input
+                        type="number"
+                        min={10}
+                        max={100}
+                        value={formData.depositPercentage}
+                        onChange={(e) => setFormData({ ...formData, depositPercentage: e.target.value })}
+                        className="w-full px-3.5 py-2.5 bg-slate-950 border border-amber-500/40 rounded-xl text-white focus:outline-none focus:border-amber-400"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-amber-400 font-bold mb-1">Ngày phát hành dự kiến</label>
+                      <input
+                        type="date"
+                        value={formData.releaseDate}
+                        onChange={(e) => setFormData({ ...formData, releaseDate: e.target.value })}
+                        className="w-full px-3.5 py-2.5 bg-slate-950 border border-amber-500/40 rounded-xl text-white focus:outline-none focus:border-amber-400"
+                      />
+                    </div>
+                  </>
+                )}
+
+                <div>
+                  <label className="block text-slate-300 font-bold mb-1">Tình trạng sản phẩm</label>
+                  <select
+                    value={formData.condition}
+                    onChange={(e) => setFormData({ ...formData, condition: e.target.value })}
+                    className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-white focus:outline-none focus:border-red-500"
+                  >
+                    <option value="NEW_SEALED">Mới 100% nguyên Seal</option>
+                    <option value="OPENED">Đã mở hộp (Like New)</option>
+                    <option value="SECOND_HAND">Hàng 2nd (Pre-owned)</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-slate-300 font-bold mb-1">Chiều cao (cm)</label>
+                  <input
+                    type="number"
+                    step="0.1"
+                    value={formData.heightCm}
+                    onChange={(e) => setFormData({ ...formData, heightCm: e.target.value })}
+                    placeholder="VD: 28.5"
+                    className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-white focus:outline-none focus:border-red-500"
+                  />
+                </div>
+
                 <div>
                   <label className="block text-slate-300 font-bold mb-1">Tỷ lệ / Scale</label>
                   <input
@@ -494,15 +751,80 @@ export default function AdminProductsPage() {
                   />
                 </div>
 
-                <div className="sm:col-span-2">
-                  <label className="block text-slate-300 font-bold mb-1">URL Hình ảnh sản phẩm</label>
-                  <input
-                    type="url"
-                    value={formData.imageUrl}
-                    onChange={(e) => setFormData({ ...formData, imageUrl: e.target.value })}
-                    placeholder="VD: https://images.unsplash.com/photo-..."
-                    className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-white focus:outline-none focus:border-red-500"
-                  />
+                <div className="sm:col-span-2 space-y-3">
+                  <label className="block text-slate-300 font-bold">Hình ảnh sản phẩm (Tải từ máy hoặc dán URL)</label>
+
+                  {/* Upload from computer */}
+                  <label className="flex flex-col items-center justify-center gap-2 p-4 border-2 border-dashed border-slate-700 hover:border-red-500 rounded-2xl bg-slate-950/60 cursor-pointer transition-colors">
+                    {uploadingImages ? (
+                      <div className="flex items-center gap-2 text-amber-400 font-bold">
+                        <Loader2 className="w-5 h-5 animate-spin" />
+                        <span>Đang tải ảnh lên server...</span>
+                      </div>
+                    ) : (
+                      <>
+                        <Upload className="w-6 h-6 text-red-500" />
+                        <span className="text-slate-200 font-semibold">
+                          Bấm để chọn ảnh từ máy tính (JPG, PNG, WEBP - tối đa 10 ảnh)
+                        </span>
+                        <span className="text-[11px] text-slate-500">Ảnh đầu tiên sẽ làm ảnh đại diện sản phẩm</span>
+                      </>
+                    )}
+                    <input
+                      type="file"
+                      accept="image/*"
+                      multiple
+                      disabled={uploadingImages}
+                      onChange={handleFileUpload}
+                      className="hidden"
+                    />
+                  </label>
+
+                  {/* Or paste URL */}
+                  <div className="flex gap-2">
+                    <input
+                      type="url"
+                      value={urlInput}
+                      onChange={(e) => setUrlInput(e.target.value)}
+                      placeholder="Hoặc dán link ảnh (https://...)"
+                      className="flex-1 px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-white focus:outline-none focus:border-red-500"
+                    />
+                    <button
+                      type="button"
+                      onClick={handleAddUrl}
+                      className="px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-white font-bold rounded-xl flex items-center gap-1.5"
+                    >
+                      <ImagePlus className="w-4 h-4" />
+                      <span>Thêm URL</span>
+                    </button>
+                  </div>
+
+                  {/* Preview Gallery */}
+                  {formData.imageUrls.length > 0 && (
+                    <div className="grid grid-cols-4 sm:grid-cols-5 gap-2.5 pt-1">
+                      {formData.imageUrls.map((url, idx) => (
+                        <div
+                          key={`${url}-${idx}`}
+                          className="relative aspect-square rounded-xl overflow-hidden bg-slate-950 border border-slate-800 group"
+                        >
+                          <Image src={url} alt={`Preview ${idx + 1}`} fill className="object-cover" />
+                          {idx === 0 && (
+                            <span className="absolute bottom-1 left-1 px-1.5 py-0.5 bg-red-600 text-white text-[9px] font-bold rounded">
+                              Chính
+                            </span>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => handleRemoveImage(idx)}
+                            className="absolute top-1 right-1 p-1 bg-black/75 hover:bg-red-600 text-white rounded-full opacity-90 transition-colors"
+                            title="Xóa ảnh"
+                          >
+                            <X className="w-3 h-3" />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
 
                 <div className="sm:col-span-2">
@@ -543,7 +865,13 @@ export default function AdminProductsPage() {
                   disabled={formLoading}
                   className="px-6 py-2.5 bg-red-600 hover:bg-red-700 text-white font-bold rounded-xl shadow-md shadow-red-600/20 disabled:opacity-50"
                 >
-                  {formLoading ? 'Đang tạo...' : 'Lưu sản phẩm'}
+                  {formLoading
+                    ? editingProductId
+                      ? 'Đang cập nhật...'
+                      : 'Đang tạo...'
+                    : editingProductId
+                    ? 'Cập nhật sản phẩm'
+                    : 'Lưu sản phẩm'}
                 </button>
               </div>
             </form>

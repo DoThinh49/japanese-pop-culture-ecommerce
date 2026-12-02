@@ -94,6 +94,7 @@ async function getFeaturedProducts(): Promise<ProductItem[]> {
 
 export default async function HomePage() {
   const products = await getFeaturedProducts();
+  const heroProduct = products[0];
 
   const categories = [
     {
@@ -131,38 +132,89 @@ export default async function HomePage() {
   return (
     <div className="space-y-12 pb-16">
       {/* Hero Banner */}
-      <section className="relative overflow-hidden bg-gradient-to-r from-gray-950 via-slate-900 to-red-950 text-white py-16 md:py-24">
+      <section className="relative overflow-hidden bg-gradient-to-r from-gray-950 via-slate-900 to-red-950 text-white py-14 md:py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-          <div className="max-w-2xl space-y-5">
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-red-600/30 border border-red-500/40 text-red-300 text-xs font-semibold backdrop-blur-sm">
-              <Sparkles className="w-3.5 h-3.5 text-red-400" />
-              <span>Chính hãng Nhật Bản • Đặt trước Figure giới hạn</span>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+            <div className="lg:col-span-7 space-y-5">
+              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-red-600/30 border border-red-500/40 text-red-300 text-xs font-semibold backdrop-blur-sm">
+                <Sparkles className="w-3.5 h-3.5 text-red-400" />
+                <span>Chính hãng Nhật Bản • Đặt trước Figure giới hạn</span>
+              </div>
+              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-tight">
+                Thế Giới Sản Phẩm <br />
+                <span className="text-transparent bg-clip-text bg-gradient-to-r from-red-500 to-amber-400">
+                  Văn Hóa Đại Chúng
+                </span>{' '}
+                Nhật Bản
+              </h1>
+              <p className="text-gray-300 text-sm sm:text-base leading-relaxed max-w-2xl">
+                Khám phá hàng ngàn mô hình Figure chính hãng Good Smile, Bandai, Kotobukiya cùng manga, standee anime từ One Piece, Jujutsu Kaisen, Spy x Family.
+              </p>
+              <div className="flex flex-wrap gap-3 pt-2">
+                <Link
+                  href="/products?status=PRE_ORDER"
+                  className="px-6 py-3 bg-red-600 hover:bg-red-700 text-white text-sm font-bold rounded-xl shadow-lg shadow-red-600/30 transition-all flex items-center gap-2"
+                >
+                  <span>Xem hàng Pre-order</span>
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+                <Link
+                  href="/products"
+                  className="px-6 py-3 bg-white/10 hover:bg-white/20 text-white text-sm font-semibold rounded-xl backdrop-blur-sm border border-white/20 transition-all"
+                >
+                  Khám phá danh mục
+                </Link>
+              </div>
             </div>
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-tight">
-              Thế Giới Sản Phẩm <br />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-red-500 to-amber-400">
-                Văn Hóa Đại Chúng
-              </span>{' '}
-              Nhật Bản
-            </h1>
-            <p className="text-gray-300 text-sm sm:text-base leading-relaxed">
-              Khám phá hàng ngàn mô hình Figure chính hãng Good Smile, Bandai, Kotobukiya cùng manga, standee anime từ One Piece, Jujutsu Kaisen, Spy x Family.
-            </p>
-            <div className="flex flex-wrap gap-3 pt-2">
-              <Link
-                href="/products?status=PRE_ORDER"
-                className="px-6 py-3 bg-red-600 hover:bg-red-700 text-white text-sm font-bold rounded-xl shadow-lg shadow-red-600/30 transition-all flex items-center gap-2"
-              >
-                <span>Xem hàng Pre-order</span>
-                <ArrowRight className="w-4 h-4" />
-              </Link>
-              <Link
-                href="/products"
-                className="px-6 py-3 bg-white/10 hover:bg-white/20 text-white text-sm font-semibold rounded-xl backdrop-blur-sm border border-white/20 transition-all"
-              >
-                Khám phá danh mục
-              </Link>
-            </div>
+
+            {heroProduct && (
+              <div className="lg:col-span-5">
+                <Link
+                  href={`/products/${heroProduct.slug}`}
+                  className="group block bg-white/10 hover:bg-white/15 backdrop-blur-md border border-white/15 rounded-3xl p-4 shadow-2xl transition-all duration-300"
+                >
+                  <div className="relative aspect-[4/3] w-full rounded-2xl overflow-hidden bg-slate-900">
+                    <Image
+                      src={
+                        heroProduct.images?.[0]?.imageUrl ||
+                        'https://images.unsplash.com/photo-1607604276583-eef5d076aa5f?w=800'
+                      }
+                      alt={heroProduct.name}
+                      fill
+                      className="object-cover group-hover:scale-105 transition-transform duration-500"
+                    />
+                    <div className="absolute top-3 left-3 flex items-center gap-2">
+                      <span className="px-2.5 py-1 rounded-full bg-red-600 text-white text-[10px] font-black uppercase tracking-wider shadow-md">
+                        {heroProduct.status === 'PRE_ORDER' ? 'Hot Pre-order' : 'Nổi bật'}
+                      </span>
+                      {heroProduct.scale && (
+                        <span className="px-2 py-0.5 rounded-full bg-black/60 text-white text-[10px] font-semibold">
+                          {heroProduct.scale}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                  <div className="pt-4 px-1 flex items-center justify-between gap-4">
+                    <div className="min-w-0">
+                      <p className="text-[11px] font-semibold text-amber-400 truncate">
+                        {heroProduct.series?.name || heroProduct.category?.name || 'Akiba Pick'}
+                      </p>
+                      <h3 className="text-sm font-bold text-white line-clamp-1 group-hover:text-red-300 transition-colors">
+                        {heroProduct.name}
+                      </h3>
+                    </div>
+                    <div className="text-right flex-shrink-0">
+                      <p className="text-base font-black text-amber-400">
+                        {Number(heroProduct.price).toLocaleString('vi-VN')} đ
+                      </p>
+                      <span className="text-[11px] text-gray-300 inline-flex items-center gap-1 group-hover:text-white">
+                        Xem ngay <ArrowRight className="w-3 h-3" />
+                      </span>
+                    </div>
+                  </div>
+                </Link>
+              </div>
+            )}
           </div>
         </div>
       </section>
@@ -186,7 +238,7 @@ export default async function HomePage() {
             </div>
             <div>
               <h4 className="text-xs font-bold text-gray-900">Đặt Trước Dễ Dàng</h4>
-              <p className="text-[11px] text-gray-500">Chỉ cọc từ 30% - 40%</p>
+              <p className="text-[11px] text-gray-500">Đảm bảo giữ suất chính hãng</p>
             </div>
           </div>
 

@@ -35,6 +35,24 @@ interface ProductItem {
   series?: { name: string; slug: string };
 }
 
+function getPageNumbers(current: number, total: number): (number | 'ellipsis')[] {
+  if (total <= 7) {
+    return Array.from({ length: total }, (_, i) => i + 1);
+  }
+  const pages: (number | 'ellipsis')[] = [1];
+  if (current > 3) pages.push('ellipsis');
+
+  const start = Math.max(2, current - 1);
+  const end = Math.min(total - 1, current + 1);
+  for (let i = start; i <= end; i++) {
+    pages.push(i);
+  }
+
+  if (current < total - 2) pages.push('ellipsis');
+  pages.push(total);
+  return pages;
+}
+
 function ProductsContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -43,6 +61,8 @@ function ProductsContent() {
   const [categories, setCategories] = useState<Category[]>([]);
   const [seriesList, setSeriesList] = useState<SeriesItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [totalProducts, setTotalProducts] = useState(0);
+  const [totalPages, setTotalPages] = useState(1);
 
   // Filter States
   const currentCategory = searchParams.get('category') || '';
@@ -50,6 +70,7 @@ function ProductsContent() {
   const currentStatus = searchParams.get('status') || '';
   const currentSort = searchParams.get('sortBy') || 'newest';
   const currentSearch = searchParams.get('search') || '';
+  const currentPage = Math.max(1, Number(searchParams.get('page')) || 1);
 
   // Update query params helper
   const updateQuery = useCallback(
@@ -60,7 +81,13 @@ function ProductsContent() {
       } else {
         params.delete(key);
       }
+      if (key !== 'page') {
+        params.delete('page');
+      }
       router.push(`/products?${params.toString()}`);
+      if (key === 'page' && typeof window !== 'undefined') {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
     },
     [router, searchParams]
   );
@@ -91,7 +118,10 @@ function ProductsContent() {
     async function fetchProducts() {
       setLoading(true);
       try {
-        const params: Record<string, string> = {};
+        const params: Record<string, string> = {
+          limit: '24',
+          page: String(currentPage),
+        };
         if (currentSearch) params.search = currentSearch;
         if (currentStatus) params.status = currentStatus;
         if (currentSort) params.sortBy = currentSort;
@@ -110,16 +140,20 @@ function ProductsContent() {
 
         const res = await api.get('/products', { params });
         setProducts(res.data.data?.products || []);
+        setTotalProducts(res.data.data?.pagination?.total || 0);
+        setTotalPages(res.data.data?.pagination?.totalPages || 1);
       } catch (e) {
         console.error('Error fetching products:', e);
         setProducts([]);
+        setTotalProducts(0);
+        setTotalPages(1);
       } finally {
         setLoading(false);
       }
     }
 
     fetchProducts();
-  }, [currentCategory, currentSeries, currentStatus, currentSort, currentSearch, categories, seriesList]);
+  }, [currentCategory, currentSeries, currentStatus, currentSort, currentSearch, currentPage, categories, seriesList]);
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
@@ -130,7 +164,7 @@ function ProductsContent() {
             Sản Phẩm Văn Hóa Nhật Bản
           </h1>
           <p className="text-xs text-gray-500 mt-1">
-            Hiển thị {products.length} sản phẩm chính hãng
+            Hiển thị {products.length} / {totalProducts} sản phẩm chính hãng
             {currentSearch && <span> cho từ khóa &quot;{currentSearch}&quot;</span>}
           </p>
         </div>
@@ -383,6 +417,49 @@ function ProductsContent() {
                   </div>
                 </div>
               ))}
+            </div>
+          )}
+
+          {totalPages > 1 && (
+            <div className="flex flex-wrap items-center justify-center gap-1.5 pt-6">
+              <button
+                type="button"
+                disabled={currentPage <= 1}
+                onClick={() => updateQuery('page', String(currentPage - 1))}
+                className="px-3 py-2 rounded-lg border border-gray-200 bg-white text-xs font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-40"
+              >
+                Trước
+              </button>
+
+              {getPageNumbers(currentPage, totalPages).map((item, idx) =>
+                item === 'ellipsis' ? (
+                  <span key={`ellipsis-${idx}`} className="px-2 py-2 text-xs text-gray-400 select-none">
+                    ...
+                  </span>
+                ) : (
+                  <button
+                    key={item}
+                    type="button"
+                    onClick={() => updateQuery('page', String(item))}
+                    className={`min-w-[36px] h-9 px-2.5 rounded-lg text-xs font-bold transition-colors ${
+                      item === currentPage
+                        ? 'bg-red-600 text-white shadow-sm'
+                        : 'bg-white border border-gray-200 text-gray-700 hover:bg-gray-50 hover:border-red-300'
+                    }`}
+                  >
+                    {item}
+                  </button>
+                )
+              )}
+
+              <button
+                type="button"
+                disabled={currentPage >= totalPages}
+                onClick={() => updateQuery('page', String(currentPage + 1))}
+                className="px-3 py-2 rounded-lg border border-gray-200 bg-white text-xs font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-40"
+              >
+                Sau
+              </button>
             </div>
           )}
         </main>

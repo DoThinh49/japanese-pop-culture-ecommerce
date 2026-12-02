@@ -2,99 +2,137 @@ import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { Sparkles, ShieldCheck, Truck, Clock, ArrowRight, Star } from 'lucide-react';
+import HeroSlider, { HeroSlideProduct } from '@/components/home/HeroSlider';
 
-interface ProductItem {
-  id: number;
-  name: string;
-  slug: string;
-  price: string | number;
-  originalPrice?: string | number | null;
-  status: string;
-  scale?: string | null;
+interface ProductItem extends HeroSlideProduct {
   avgRating?: string | number;
-  images?: { imageUrl: string }[];
-  category?: { name: string };
-  series?: { name: string };
 }
 
-async function getFeaturedProducts(): Promise<ProductItem[]> {
+const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
+
+async function fetchHomeData(): Promise<{
+  featured: ProductItem[];
+  preorders: ProductItem[];
+  inStock: ProductItem[];
+}> {
   try {
-    const apiBase = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
-    const res = await fetch(`${apiBase}/products/featured`, {
-      cache: 'no-store',
-    });
-    if (!res.ok) return [];
-    const json = await res.json();
-    return json.data || [];
+    const [featRes, preRes, stockRes] = await Promise.all([
+      fetch(`${API_BASE}/products/featured`, { cache: 'no-store' }),
+      fetch(`${API_BASE}/products?status=PRE_ORDER&limit=4`, { cache: 'no-store' }),
+      fetch(`${API_BASE}/products?status=IN_STOCK&limit=8&sortBy=newest`, { cache: 'no-store' }),
+    ]);
+
+    const [featJson, preJson, stockJson] = await Promise.all([
+      featRes.ok ? featRes.json() : { data: [] },
+      preRes.ok ? preRes.json() : { data: { products: [] } },
+      stockRes.ok ? stockRes.json() : { data: { products: [] } },
+    ]);
+
+    return {
+      featured: featJson.data || [],
+      preorders: preJson.data?.products || [],
+      inStock: stockJson.data?.products || [],
+    };
   } catch {
-    return [
-      {
-        id: 1,
-        name: 'Mô hình Gojo Satoru 1/7 Shibuya Incident Ver. - SHIBUYA SCRAMBLE',
-        slug: 'mo-hinh-gojo-satoru-1-7-shibuya-incident',
-        price: '7850000',
-        originalPrice: '8500000',
-        status: 'PRE_ORDER',
-        scale: '1/7',
-        avgRating: '5.0',
-        images: [
-          { imageUrl: 'https://images.unsplash.com/photo-1607604276583-eef5d076aa5f?w=800' },
-        ],
-        category: { name: 'Mô hình & Figure' },
-        series: { name: 'Jujutsu Kaisen' },
-      },
-      {
-        id: 2,
-        name: 'Nendoroid 1902 Anya Forger - SPY x FAMILY',
-        slug: 'nendoroid-1902-anya-forger',
-        price: '1350000',
-        originalPrice: '1450000',
-        status: 'IN_STOCK',
-        scale: 'Nendoroid (~10cm)',
-        avgRating: '4.9',
-        images: [
-          { imageUrl: 'https://images.unsplash.com/photo-1534447677768-be436bb09401?w=800' },
-        ],
-        category: { name: 'Mô hình & Figure' },
-        series: { name: 'Spy x Family' },
-      },
-      {
-        id: 3,
-        name: 'Mô hình One Piece - Monkey D. Luffy Gear 5 Sun God Nika King of Artist',
-        slug: 'mo-hinh-luffy-gear-5-king-of-artist',
-        price: '650000',
-        originalPrice: '720000',
-        status: 'IN_STOCK',
-        scale: 'Prize (~16cm)',
-        avgRating: '4.8',
-        images: [
-          { imageUrl: 'https://images.unsplash.com/photo-1578632767115-351597cf2477?w=800' },
-        ],
-        category: { name: 'Mô hình & Figure' },
-        series: { name: 'One Piece' },
-      },
-      {
-        id: 4,
-        name: 'Mô hình lắp ráp Gunpla RG 1/144 Hi-Nu Gundam - Bandai',
-        slug: 'gunpla-rg-1-144-hi-nu-gundam',
-        price: '1250000',
-        originalPrice: '1350000',
-        status: 'IN_STOCK',
-        scale: 'RG 1/144',
-        avgRating: '5.0',
-        images: [
-          { imageUrl: 'https://images.unsplash.com/photo-1594787318286-3d835c1d207f?w=800' },
-        ],
-        category: { name: 'Gunpla & Model Kit' },
-        series: { name: 'Mobile Suit Gundam' },
-      },
-    ];
+    return { featured: [], preorders: [], inStock: [] };
   }
 }
 
+function ProductGridCard({ item }: { item: ProductItem }) {
+  const hasDiscount =
+    item.originalPrice && Number(item.originalPrice) > Number(item.price);
+  const discountPct = hasDiscount
+    ? Math.round(
+        ((Number(item.originalPrice) - Number(item.price)) / Number(item.originalPrice)) * 100
+      )
+    : 0;
+
+  return (
+    <div className="group bg-white rounded-2xl border border-gray-100 shadow-sm hover:shadow-xl hover:border-red-100 transition-all duration-300 overflow-hidden flex flex-col">
+      {/* Product Image */}
+      <Link
+        href={`/products/${item.slug}`}
+        className="relative aspect-[4/5] bg-gray-50 overflow-hidden block"
+      >
+        <Image
+          src={item.images?.[0]?.imageUrl || '/images/products/gojo-shibuya.jpg'}
+          alt={item.name}
+          fill
+          className="object-cover object-top group-hover:scale-105 transition-transform duration-300"
+        />
+
+        {/* Status Badge */}
+        <div className="absolute top-3 left-3 flex flex-col gap-1">
+          {item.status === 'PRE_ORDER' ? (
+            <span className="px-2.5 py-1 bg-amber-500 text-white text-[10px] font-black rounded-md tracking-wider uppercase shadow-md">
+              Pre-order
+            </span>
+          ) : (
+            <span className="px-2.5 py-1 bg-emerald-600 text-white text-[10px] font-bold rounded-md tracking-wider uppercase shadow-md">
+              Có sẵn
+            </span>
+          )}
+        </div>
+
+        {/* Discount Tag */}
+        {discountPct > 0 && (
+          <span className="absolute top-3 right-3 px-2 py-0.5 bg-red-600 text-white text-[10px] font-black rounded-md shadow-md">
+            -{discountPct}%
+          </span>
+        )}
+
+        {item.scale && (
+          <span className="absolute bottom-2.5 right-2.5 px-2 py-0.5 bg-black/65 backdrop-blur-sm text-white text-[10px] rounded">
+            {item.scale}
+          </span>
+        )}
+      </Link>
+
+      {/* Info */}
+      <div className="p-4 flex-1 flex flex-col justify-between space-y-3">
+        <div className="space-y-1">
+          <p className="text-[11px] font-semibold text-red-600 truncate">
+            {item.manufacturer?.name || item.series?.name || item.category?.name}
+          </p>
+          <Link href={`/products/${item.slug}`} className="block">
+            <h3 className="font-semibold text-xs text-gray-900 line-clamp-2 group-hover:text-red-600 transition-colors">
+              {item.name}
+            </h3>
+          </Link>
+        </div>
+
+        <div className="space-y-2 pt-2 border-t border-gray-50">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-base font-black text-red-600">
+                {Number(item.price).toLocaleString('vi-VN')} đ
+              </p>
+              {hasDiscount && (
+                <p className="text-[11px] text-gray-400 line-through">
+                  {Number(item.originalPrice).toLocaleString('vi-VN')} đ
+                </p>
+              )}
+            </div>
+            <div className="flex items-center gap-1 text-amber-500 text-xs font-bold">
+              <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
+              <span>{item.avgRating || '5.0'}</span>
+            </div>
+          </div>
+
+          <Link
+            href={`/products/${item.slug}`}
+            className="w-full bg-gray-900 group-hover:bg-red-600 text-white text-xs font-bold py-2 rounded-lg text-center block transition-colors shadow-sm"
+          >
+            {item.status === 'PRE_ORDER' ? 'Đặt trước ngay' : 'Xem chi tiết'}
+          </Link>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default async function HomePage() {
-  const products = await getFeaturedProducts();
-  const heroProduct = products[0];
+  const { featured, preorders, inStock } = await fetchHomeData();
 
   const categories = [
     {
@@ -107,13 +145,13 @@ export default async function HomePage() {
       name: 'Manga & Light Novel',
       slug: 'manga-light-novel',
       count: 'Bản quyền & Artbook',
-      image: '/images/products/frieren-manga-12.jpg',
+      image: '/images/products/one-piece-vol-100.jpg',
     },
     {
       name: 'Phụ kiện & Standee',
       slug: 'phu-kien-suu-tam',
       count: 'Acrylic, Huy hiệu, Shikishi',
-      image: '/images/categories/standee.jpg',
+      image: '/images/categories/standee-v2.jpg',
     },
     {
       name: 'Gunpla & Model Kit',
@@ -125,101 +163,27 @@ export default async function HomePage() {
       name: 'Thời trang',
       slug: 'thoi-trang',
       count: 'Hoodie, Graphic Tee & Haori',
-      image: '/images/categories/fashion.jpg',
+      image: '/images/products/miku-hoodie.jpg',
     },
+  ];
+
+  const popularSeries = [
+    { name: 'Sousou no Frieren', slug: 'frieren-beyond-journeys-end', tag: 'Hot Trend' },
+    { name: 'Jujutsu Kaisen', slug: 'jujutsu-kaisen', tag: 'Shounen' },
+    { name: 'One Piece', slug: 'one-piece', tag: 'Huyền thoại' },
+    { name: 'Spy x Family', slug: 'spy-x-family', tag: 'Gia đình' },
+    { name: 'Re:ZERO', slug: 're-zero', tag: 'Isekai' },
+    { name: 'Chainsaw Man', slug: 'chainsaw-man', tag: 'Dark Fantasy' },
+    { name: 'Hatsune Miku', slug: 'vocaloid-hatsune-miku', tag: 'Vocaloid' },
+    { name: 'Mobile Suit Gundam', slug: 'mobile-suit-gundam', tag: 'Mecha' },
   ];
 
   return (
     <div className="space-y-12 pb-16">
-      {/* Hero Banner */}
-      <section className="relative overflow-hidden bg-gradient-to-r from-gray-950 via-slate-900 to-red-950 text-white py-14 md:py-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-            <div className="lg:col-span-7 space-y-5">
-              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-red-600/30 border border-red-500/40 text-red-300 text-xs font-semibold backdrop-blur-sm">
-                <Sparkles className="w-3.5 h-3.5 text-red-400" />
-                <span>Chính hãng Nhật Bản • Đặt trước Figure giới hạn</span>
-              </div>
-              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-tight">
-                Thế Giới Sản Phẩm <br />
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-red-500 to-amber-400">
-                  Văn Hóa Đại Chúng
-                </span>{' '}
-                Nhật Bản
-              </h1>
-              <p className="text-gray-300 text-sm sm:text-base leading-relaxed max-w-2xl">
-                Khám phá hàng ngàn mô hình Figure chính hãng Good Smile, Bandai, Kotobukiya cùng manga, standee anime từ One Piece, Jujutsu Kaisen, Spy x Family.
-              </p>
-              <div className="flex flex-wrap gap-3 pt-2">
-                <Link
-                  href="/products?status=PRE_ORDER"
-                  className="px-6 py-3 bg-red-600 hover:bg-red-700 text-white text-sm font-bold rounded-xl shadow-lg shadow-red-600/30 transition-all flex items-center gap-2"
-                >
-                  <span>Xem hàng Pre-order</span>
-                  <ArrowRight className="w-4 h-4" />
-                </Link>
-                <Link
-                  href="/products"
-                  className="px-6 py-3 bg-white/10 hover:bg-white/20 text-white text-sm font-semibold rounded-xl backdrop-blur-sm border border-white/20 transition-all"
-                >
-                  Khám phá danh mục
-                </Link>
-              </div>
-            </div>
+      {/* 1. Hero Carousel Banner (Good Smile Store Style) */}
+      <HeroSlider slides={featured} />
 
-            {heroProduct && (
-              <div className="lg:col-span-5">
-                <Link
-                  href={`/products/${heroProduct.slug}`}
-                  className="group block max-w-sm mx-auto lg:ml-auto bg-white/10 hover:bg-white/15 backdrop-blur-md border border-white/15 rounded-3xl p-4 shadow-2xl transition-all duration-300"
-                >
-                  <div className="relative aspect-[4/5] w-full rounded-2xl overflow-hidden bg-slate-900">
-                    <Image
-                      src={
-                        heroProduct.images?.[0]?.imageUrl ||
-                        '/images/products/gojo-shibuya.jpg'
-                      }
-                      alt={heroProduct.name}
-                      fill
-                      className="object-cover object-top group-hover:scale-105 transition-transform duration-500"
-                    />
-                    <div className="absolute top-3 left-3 flex items-center gap-2">
-                      <span className="px-2.5 py-1 rounded-full bg-red-600 text-white text-[10px] font-black uppercase tracking-wider shadow-md">
-                        {heroProduct.status === 'PRE_ORDER' ? 'Hot Pre-order' : 'Nổi bật'}
-                      </span>
-                      {heroProduct.scale && (
-                        <span className="px-2 py-0.5 rounded-full bg-black/60 text-white text-[10px] font-semibold">
-                          {heroProduct.scale}
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                  <div className="pt-4 px-1 flex items-center justify-between gap-4">
-                    <div className="min-w-0">
-                      <p className="text-[11px] font-semibold text-amber-400 truncate">
-                        {heroProduct.series?.name || heroProduct.category?.name || 'Akiba Pick'}
-                      </p>
-                      <h3 className="text-sm font-bold text-white line-clamp-1 group-hover:text-red-300 transition-colors">
-                        {heroProduct.name}
-                      </h3>
-                    </div>
-                    <div className="text-right flex-shrink-0">
-                      <p className="text-base font-black text-amber-400">
-                        {Number(heroProduct.price).toLocaleString('vi-VN')} đ
-                      </p>
-                      <span className="text-[11px] text-gray-300 inline-flex items-center gap-1 group-hover:text-white">
-                        Xem ngay <ArrowRight className="w-3 h-3" />
-                      </span>
-                    </div>
-                  </div>
-                </Link>
-              </div>
-            )}
-          </div>
-        </div>
-      </section>
-
-      {/* Feature Badges */}
+      {/* 2. Feature Badges */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 p-6 bg-white rounded-2xl shadow-sm border border-gray-100">
           <div className="flex items-center gap-3">
@@ -264,13 +228,22 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* Categories Grid */}
+      {/* 3. Shop by Category */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
         <div className="flex items-end justify-between">
           <div>
+            <div className="inline-block text-[11px] font-bold text-red-600 tracking-wider uppercase mb-1">
+              Category
+            </div>
             <h2 className="text-xl sm:text-2xl font-bold text-gray-900">Danh Mục Nổi Bật</h2>
-            <p className="text-xs text-gray-500">Lựa chọn các dòng sản phẩm sưu tầm yêu thích của bạn</p>
           </div>
+          <Link
+            href="/products"
+            className="text-xs font-semibold text-red-600 hover:text-red-700 flex items-center gap-1"
+          >
+            <span>Tất cả sản phẩm</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </Link>
         </div>
 
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
@@ -300,102 +273,92 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* Featured Products */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+      {/* 4. Pre-orders Section (Good Smile Style) */}
+      {preorders.length > 0 && (
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+          <div className="flex items-end justify-between">
+            <div>
+              <div className="inline-block text-[11px] font-bold text-amber-600 tracking-wider uppercase mb-1">
+                Pre-orders
+              </div>
+              <h2 className="text-xl sm:text-2xl font-bold text-gray-900">
+                Đang Mở Đặt Trước Chính Hãng
+              </h2>
+            </div>
+            <Link
+              href="/products?status=PRE_ORDER"
+              className="text-xs font-semibold text-amber-600 hover:text-amber-700 flex items-center gap-1"
+            >
+              <span>Xem tất cả Pre-order</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {preorders.map((item) => (
+              <ProductGridCard key={item.id} item={item} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* 5. Shop by Series */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5">
         <div className="flex items-end justify-between">
           <div>
             <div className="inline-block text-[11px] font-bold text-red-600 tracking-wider uppercase mb-1">
-              Top Picks
+              Series
             </div>
-            <h2 className="text-xl sm:text-2xl font-bold text-gray-900">Sản Phẩm Đang Hot</h2>
+            <h2 className="text-xl sm:text-2xl font-bold text-gray-900">
+              Vũ Trụ Anime Nổi Bật
+            </h2>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          {popularSeries.map((ser) => (
+            <Link
+              key={ser.slug}
+              href={`/products?series=${ser.slug}`}
+              className="group p-4 bg-white hover:bg-red-50/50 rounded-2xl border border-gray-100 hover:border-red-200 shadow-xs hover:shadow-md transition-all flex items-center justify-between gap-2"
+            >
+              <div className="min-w-0">
+                <span className="inline-block text-[10px] font-bold text-red-600 uppercase tracking-wider">
+                  {ser.tag}
+                </span>
+                <p className="text-xs sm:text-sm font-bold text-gray-900 group-hover:text-red-600 truncate transition-colors">
+                  {ser.name}
+                </p>
+              </div>
+              <ArrowRight className="w-4 h-4 text-gray-300 group-hover:text-red-600 group-hover:translate-x-0.5 transition-all flex-shrink-0" />
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {/* 6. New & In-Stock Arrivals */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+        <div className="flex items-end justify-between">
+          <div>
+            <div className="inline-block text-[11px] font-bold text-emerald-600 tracking-wider uppercase mb-1">
+              New Arrivals
+            </div>
+            <h2 className="text-xl sm:text-2xl font-bold text-gray-900">
+              Sản Phẩm Mới & Có Sẵn
+            </h2>
           </div>
           <Link
-            href="/products"
-            className="text-xs font-semibold text-red-600 hover:text-red-700 flex items-center gap-1"
+            href="/products?status=IN_STOCK"
+            className="text-xs font-semibold text-emerald-600 hover:text-emerald-700 flex items-center gap-1"
           >
-            <span>Xem tất cả</span>
+            <span>Xem tất cả có sẵn</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </Link>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {products.map((item: ProductItem) => (
-            <div
-              key={item.id}
-              className="group bg-white rounded-2xl border border-gray-100 shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden flex flex-col"
-            >
-              {/* Product Image */}
-              <Link href={`/products/${item.slug}`} className="relative aspect-[4/5] bg-gray-50 overflow-hidden block">
-                <Image
-                  src={
-                    item.images?.[0]?.imageUrl ||
-                    '/images/products/gojo-shibuya.jpg'
-                  }
-                  alt={item.name}
-                  fill
-                  className="object-cover object-top group-hover:scale-105 transition-transform duration-300"
-                />
-
-                {/* Status Badge */}
-                <div className="absolute top-3 left-3 flex flex-col gap-1">
-                  {item.status === 'PRE_ORDER' ? (
-                    <span className="px-2.5 py-1 bg-amber-500 text-white text-[10px] font-black rounded-md tracking-wider uppercase shadow-md">
-                      Pre-order
-                    </span>
-                  ) : (
-                    <span className="px-2.5 py-1 bg-emerald-600 text-white text-[10px] font-bold rounded-md tracking-wider uppercase shadow-md">
-                      Có sẵn
-                    </span>
-                  )}
-                </div>
-
-                {item.scale && (
-                  <span className="absolute bottom-2.5 right-2.5 px-2 py-0.5 bg-black/60 backdrop-blur-sm text-white text-[10px] rounded">
-                    {item.scale}
-                  </span>
-                )}
-              </Link>
-
-              {/* Info */}
-              <div className="p-4 flex-1 flex flex-col justify-between space-y-3">
-                <div className="space-y-1">
-                  <p className="text-[11px] font-semibold text-red-600">
-                    {item.series?.name || item.category?.name}
-                  </p>
-                  <Link href={`/products/${item.slug}`} className="block">
-                    <h3 className="font-semibold text-xs text-gray-900 line-clamp-2 group-hover:text-red-600 transition-colors">
-                      {item.name}
-                    </h3>
-                  </Link>
-                </div>
-
-                <div className="space-y-2 pt-2 border-t border-gray-50">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <p className="text-base font-black text-red-600">
-                        {Number(item.price).toLocaleString('vi-VN')} đ
-                      </p>
-                      {item.originalPrice && Number(item.originalPrice) > Number(item.price) && (
-                        <p className="text-[11px] text-gray-400 line-through">
-                          {Number(item.originalPrice).toLocaleString('vi-VN')} đ
-                        </p>
-                      )}
-                    </div>
-                    <div className="flex items-center gap-1 text-amber-500 text-xs font-bold">
-                      <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
-                      <span>{item.avgRating || '5.0'}</span>
-                    </div>
-                  </div>
-
-                  <Link
-                    href={`/products/${item.slug}`}
-                    className="w-full bg-gray-900 group-hover:bg-red-600 text-white text-xs font-bold py-2 rounded-lg text-center block transition-colors shadow-sm"
-                  >
-                    {item.status === 'PRE_ORDER' ? 'Đặt trước ngay' : 'Xem chi tiết'}
-                  </Link>
-                </div>
-              </div>
-            </div>
+          {inStock.map((item) => (
+            <ProductGridCard key={item.id} item={item} />
           ))}
         </div>
       </section>

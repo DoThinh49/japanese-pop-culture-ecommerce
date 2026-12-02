@@ -2,7 +2,6 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
 import {
   DollarSign,
   ShoppingBag,
@@ -209,10 +208,8 @@ export default function AdminDashboardPage() {
         </div>
       </div>
 
-      {/* Two Column Section: Recent Orders & Top Selling Products */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Recent Orders (2 cols) */}
-        <div className="lg:col-span-2 bg-slate-900 border border-slate-800 rounded-2xl p-6">
+      {/* Recent Orders */}
+      <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6">
           <div className="flex items-center justify-between mb-5">
             <h2 className="text-sm font-bold text-white">Đơn hàng mới nhất</h2>
             <Link
@@ -278,51 +275,6 @@ export default function AdminDashboardPage() {
             </table>
           </div>
         </div>
-
-        {/* Top Selling Products (1 col) */}
-        <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6">
-          <div className="flex items-center justify-between mb-5">
-            <h2 className="text-sm font-bold text-white">Sản phẩm bán chạy</h2>
-            <Link
-              href="/admin/products"
-              className="text-xs font-bold text-red-400 hover:text-red-300 flex items-center gap-1"
-            >
-              Kho hàng <ArrowUpRight className="w-3.5 h-3.5" />
-            </Link>
-          </div>
-
-          <div className="space-y-4">
-            {stats.topProducts.map((p) => (
-              <div key={p.id} className="flex items-center gap-3">
-                <div className="w-12 h-12 rounded-xl bg-slate-800 border border-slate-700 overflow-hidden relative flex-shrink-0">
-                  {p.images?.[0]?.imageUrl ? (
-                    <Image
-                      src={p.images[0].imageUrl}
-                      alt={p.name}
-                      fill
-                      className="object-cover"
-                      sizes="48px"
-                    />
-                  ) : (
-                    <div className="w-full h-full flex items-center justify-center text-slate-500">
-                      <Package className="w-4 h-4" />
-                    </div>
-                  )}
-                </div>
-                <div className="min-w-0 flex-1">
-                  <h4 className="text-xs font-bold text-slate-200 truncate">{p.name}</h4>
-                  <div className="flex items-center justify-between text-[11px] text-slate-400 mt-1">
-                    <span className="text-red-400 font-bold">
-                      {Number(p.price).toLocaleString('vi-VN')} đ
-                    </span>
-                    <span>Đã bán: {p.soldCount}</span>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
     </div>
   );
 }

@@ -172,9 +172,9 @@ export default function LoginPage() {
               <label className="block text-xs font-semibold text-gray-700">
                 Mật khẩu
               </label>
-              <a href="#" className="text-xs text-red-600 hover:underline">
+              <Link href="/forgot-password" className="text-xs text-red-600 hover:underline">
                 Quên mật khẩu?
-              </a>
+              </Link>
             </div>
             <div className="relative">
               <input

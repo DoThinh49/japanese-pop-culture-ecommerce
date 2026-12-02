@@ -151,6 +151,29 @@ export class AuthController {
       return sendError(res, error.message || "Đặt địa chỉ mặc định thất bại", 400);
     }
   }
+
+  async forgotPassword(req: Request, res: Response) {
+    try {
+      const { email } = req.body;
+      if (!email) {
+        return sendError(res, "Vui lòng nhập địa chỉ email", 400);
+      }
+      const result = await authService.forgotPassword(email);
+      return sendSuccess(res, result, result.message);
+    } catch (error: any) {
+      return sendError(res, error.message || "Không thể tạo yêu cầu đặt lại mật khẩu", 400);
+    }
+  }
+
+  async resetPassword(req: Request, res: Response) {
+    try {
+      const { token, newPassword } = req.body;
+      const result = await authService.resetPassword(token, newPassword);
+      return sendSuccess(res, null, result.message);
+    } catch (error: any) {
+      return sendError(res, error.message || "Đặt lại mật khẩu thất bại", 400);
+    }
+  }
 }
 
 export const authController = new AuthController();

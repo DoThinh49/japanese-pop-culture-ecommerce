@@ -1,4 +1,5 @@
 import bcrypt from "bcryptjs";
+import jwt from "jsonwebtoken";
 import { OAuth2Client } from "google-auth-library";
 import prisma from "../config/prisma.js";
 import { env } from "../config/env.js";
@@ -409,6 +410,62 @@ export class AuthService {
       where: { id: addressId },
       data: { isDefault: true },
     });
+  }
+
+  async forgotPassword(email: string) {
+    const cleanEmail = email.trim().toLowerCase();
+    const user = await prisma.user.findUnique({ where: { email: cleanEmail } });
+    if (!user) {
+      throw new Error("Không tìm thấy tài khoản nào với địa chỉ email này");
+    }
+    if (!user.isActive) {
+      throw new Error("Tài khoản này đã bị khóa");
+    }
+
+    const resetToken = jwt.sign(
+      { userId: user.id, email: user.email, purpose: "reset-password" },
+      env.JWT_ACCESS_SECRET,
+      { expiresIn: "15m" }
+    );
+
+    const resetUrl = `${env.CLIENT_URL}/reset-password?token=${resetToken}`;
+    return {
+      message: "Đã tạo liên kết đặt lại mật khẩu (hiệu lực 15 phút)",
+      resetUrl,
+      resetToken,
+    };
+  }
+
+  async resetPassword(token: string, newPassword: string) {
+    if (!token) {
+      throw new Error("Thiếu mã xác thực đặt lại mật khẩu");
+    }
+    if (!newPassword || newPassword.length < 6) {
+      throw new Error("Mật khẩu mới phải có ít nhất 6 ký tự");
+    }
+
+    let decoded: { userId: number; email: string; purpose?: string };
+    try {
+      decoded = jwt.verify(token, env.JWT_ACCESS_SECRET) as {
+        userId: number;
+        email: string;
+        purpose?: string;
+      };
+    } catch {
+      throw new Error("Liên kết đặt lại mật khẩu không hợp lệ hoặc đã hết hạn");
+    }
+
+    if (decoded.purpose !== "reset-password") {
+      throw new Error("Mã xác thực không hợp lệ");
+    }
+
+    const passwordHash = await bcrypt.hash(newPassword, 10);
+    await prisma.user.update({
+      where: { id: decoded.userId },
+      data: { passwordHash },
+    });
+
+    return { message: "Đặt lại mật khẩu thành công! Bạn có thể đăng nhập bằng mật khẩu mới." };
   }
 }
 

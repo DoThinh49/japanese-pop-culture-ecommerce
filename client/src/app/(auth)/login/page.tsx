@@ -145,13 +145,6 @@ export default function LoginPage() {
           </div>
         )}
 
-        {/* Demo Account Box */}
-        <div className="bg-amber-50/80 border border-amber-200/80 rounded-lg p-3 text-[11px] text-amber-800 space-y-1">
-          <p className="font-semibold text-amber-900">Tài khoản demo sẵn có:</p>
-          <p>• Admin: <code className="bg-amber-100 px-1 py-0.5 rounded">admin@nihonex.vn</code> / <code className="bg-amber-100 px-1 py-0.5 rounded">AdminPassword123@</code></p>
-          <p>• Khách hàng: <code className="bg-amber-100 px-1 py-0.5 rounded">otaku@nihonex.vn</code> / <code className="bg-amber-100 px-1 py-0.5 rounded">UserPassword123@</code></p>
-        </div>
-
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
             <label className="block text-xs font-semibold text-gray-700 mb-1">

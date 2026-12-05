@@ -28,6 +28,8 @@ yarn-error.log*
 # Uploads & Internal planning docs
 server/uploads/
 MASTER_PLAN.md
+LamKhoaLuan/
+*.docx
 
 # Deployment
 .vercel/
@@ -37,4 +39,3 @@ MASTER_PLAN.md
 .idea/
 .DS_Store
 Thumbs.db
-

@@ -14,12 +14,13 @@ Khóa luận tốt nghiệp chuyên ngành Công nghệ thông tin:
 
 1. [Giới thiệu đề tài](#1-giới-thiệu-đề-tài)
 2. [Liên kết triển khai trực tuyến](#2-liên-kết-triển-khai-trực-tuyến)
-3. [Kiến trúc và công nghệ sử dụng](#3-kiến-trúc-và-công-nghệ-sử-dụng)
-4. [Cấu trúc thư mục dự án](#4-cấu-trúc-thư-mục-dự-án)
-5. [Cơ sở dữ liệu](#5-cơ-sở-dữ-liệu)
-6. [Hướng dẫn cài đặt và chạy cục bộ](#6-hướng-dẫn-cài-đặt-và-chạy-cục-bộ)
-7. [Danh sách API (RESTful Endpoints)](#7-danh-sách-api-restful-endpoints)
-8. [Triển khai trên môi trường thực tế](#8-triển-khai-trên-môi-trường-thực-tế)
+3. [Giao diện demo hệ thống](#3-giao-diện-demo-hệ-thống)
+4. [Kiến trúc và công nghệ sử dụng](#4-kiến-trúc-và-công-nghệ-sử-dụng)
+5. [Cấu trúc thư mục dự án](#5-cấu-trúc-thư-mục-dự-án)
+6. [Cơ sở dữ liệu](#6-cơ-sở-dữ-liệu)
+7. [Hướng dẫn cài đặt và chạy cục bộ](#7-hướng-dẫn-cài-đặt-và-chạy-cục-bộ)
+8. [Danh sách API (RESTful Endpoints)](#8-danh-sách-api-restful-endpoints)
+9. [Triển khai trên môi trường thực tế](#9-triển-khai-trên-môi-trường-thực-tế)
 
 ---
 
@@ -54,7 +55,31 @@ Khóa luận tốt nghiệp chuyên ngành Công nghệ thông tin:
 
 ---
 
-## 3. Kiến trúc và công nghệ sử dụng
+## 3. Giao diện demo hệ thống
+
+### Phân hệ khách hàng
+
+| Trang chủ Akiba Store | Chi tiết sản phẩm & Đánh giá |
+| :---: | :---: |
+| <img src="https://github.com/user-attachments/assets/a5925a02-8f0f-486d-b0b7-a5e1b781d6fb" alt="Trang chủ Akiba Store" width="380" /> | <img src="https://github.com/user-attachments/assets/2c5a7e3b-b23a-4d4a-81cb-79c64c0af300" alt="Chi tiết sản phẩm và đánh giá" width="350" /> |
+
+| Danh mục & Bộ lọc sản phẩm | Giỏ hàng & Mã giảm giá |
+| :---: | :---: |
+| <img src="https://github.com/user-attachments/assets/b933f464-3de2-4732-9256-0432994dd97e" alt="Danh sách và bộ lọc sản phẩm" width="420" /> | <img src="https://github.com/user-attachments/assets/a3b3ee38-48bc-4f3f-986a-1907a634dcc2" alt="Giỏ hàng và áp mã Voucher" width="420" /> |
+
+| Cổng thanh toán VNPay Sandbox | Theo dõi đơn mua của tôi |
+| :---: | :---: |
+| <img src="https://github.com/user-attachments/assets/9ccc77cd-2a84-4cce-b24a-fb88d2fb0765" alt="Cổng thanh toán VNPay" width="420" /> | <img src="https://github.com/user-attachments/assets/23ecc1ed-de95-40f6-911a-2d8730ba61fd" alt="Lịch sử và theo dõi đơn hàng" width="420" /> |
+
+### Phân hệ quản trị viên (`/admin`)
+
+| Tổng quan hệ thống (Dashboard) | Quản lý đơn hàng |
+| :---: | :---: |
+| <img src="https://github.com/user-attachments/assets/ba398cd1-964a-4c5d-be5d-0472faf4891e" alt="Admin Dashboard" width="420" /> | <img src="https://github.com/user-attachments/assets/ec67cd1f-6a4a-408c-a756-ec914398bbb7" alt="Quản lý đơn hàng Admin" width="420" /> |
+
+---
+
+## 4. Kiến trúc và công nghệ sử dụng
 
 | Tầng | Công nghệ |
 | :--- | :--- |
@@ -66,7 +91,7 @@ Khóa luận tốt nghiệp chuyên ngành Công nghệ thông tin:
 
 ---
 
-## 4. Cấu trúc thư mục dự án
+## 5. Cấu trúc thư mục dự án
 
 ```text
 japanese-pop-culture-ecommerce/
@@ -99,7 +124,7 @@ japanese-pop-culture-ecommerce/
 
 ---
 
-## 5. Cơ sở dữ liệu
+## 6. Cơ sở dữ liệu
 
 Hệ thống sử dụng cơ sở dữ liệu quan hệ PostgreSQL chuẩn hóa gồm **21 bảng** định nghĩa trong `server/prisma/schema.prisma`:
 
@@ -110,7 +135,7 @@ Hệ thống sử dụng cơ sở dữ liệu quan hệ PostgreSQL chuẩn hóa 
 
 ---
 
-## 6. Hướng dẫn cài đặt và chạy cục bộ
+## 7. Hướng dẫn cài đặt và chạy cục bộ
 
 ### Yêu cầu môi trường
 - Node.js >= 18.x
@@ -183,7 +208,7 @@ npm run dev
 
 ---
 
-## 7. Danh sách API (RESTful Endpoints)
+## 8. Danh sách API (RESTful Endpoints)
 
 ### Sức khỏe hệ thống
 - `GET /api/health` — Kiểm tra trạng thái hoạt động của Backend API
@@ -242,7 +267,7 @@ npm run dev
 
 ---
 
-## 8. Triển khai trên môi trường thực tế
+## 9. Triển khai trên môi trường thực tế
 
 Hệ thống sử dụng mô hình triển khai tách biệt 3 dịch vụ trên nền tảng đám mây:
 
